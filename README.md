@@ -14,7 +14,7 @@ The homepage and `/bang-gia` display the listed price and unit configured on eac
 
 Public reads are cached for 60 seconds. For immediate updates, configure the DASHBOARD frontend webhook to POST to `/api/webhooks/revalidate` (or `/api/revalidate`) and set the same `REVALIDATION_SECRET` in the deployment environment. The receiver verifies the public site key and DASHBOARD signature. Keep the revalidation secret server-side. The webhook accepts targeted catalog, article, page, FAQ, gallery, store-settings and full-site invalidation. A signed health check returns an acknowledgement without refreshing the cache. Use the shipping-rates scope to refresh the cached Google Sheets rates shared by the calculators.
 
-The site exposes `/robots.txt`, `/sitemap.xml`, and `/sitemap.txt`. The footer reads published legal and policy pages from DASHBOARD. Each published page is served at its CMS slug.
+The site exposes `/robots.txt` and `/sitemap.xml`. The footer reads published legal and policy pages from DASHBOARD. Each published page is served at its CMS slug.
 
 First, run the development server:
 

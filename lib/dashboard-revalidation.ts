@@ -20,10 +20,10 @@ const topics: Record<Topic, { signals: string[]; paths: string[] }> = {
     signals: ["shipping-rates", "shipping", "shipping-settings"],
     paths: ["/", "/tra-cuu-gia", "/api/shipping-rates", "/dich-vu/gui-hang-di-my"],
   },
-  sitemap: { signals: ["sitemap", "sitemap.xml", "sitemap.txt", "robots.txt"], paths: ["/sitemap.xml", "/sitemap.txt"] },
+  sitemap: { signals: ["sitemap", "sitemap.xml", "robots.txt"], paths: ["/sitemap.xml"] },
 };
 
-const requiredPaths = ["/", "/bang-gia", "/chuyen-muc", "/hinh-anh", "/lien-he", "/tra-cuu-gia", "/robots.txt", "/sitemap.xml", "/sitemap.txt", "/api/shipping-rates"];
+const requiredPaths = ["/", "/bang-gia", "/chuyen-muc", "/hinh-anh", "/lien-he", "/tra-cuu-gia", "/robots.txt", "/sitemap.xml", "/api/shipping-rates"];
 const topicEntries = Object.entries(topics) as [Topic, typeof topics[Topic]][];
 const allowedSlug = /^[a-z0-9-]+(?:\/[a-z0-9-]+)*$/;
 
