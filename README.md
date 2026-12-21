@@ -2,6 +2,20 @@ This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next
 
 ## Getting Started
 
+Copy `.env.example` to `.env.local` and set `DASHBOARD_PUBLIC_SITE_KEY`. Set the same variable in the deployment environment. Next.js sends the key from the server to `DASHBOARD_API_URL`.
+
+DASHBOARD supplies store contacts, service categories, routes, published articles and pages, FAQs, gallery photos, partners, and reviews. Quotes are submitted to DASHBOARD as `QUOTE` entries. The shipping calculator uses its original Google Sheets CSV and calculation rules for weight, dimensional weight and price tiers.
+
+## Listed service prices
+
+The homepage and `/bang-gia` display the listed price and unit configured on each published DASHBOARD service. The shipping calculator uses its separate Google Sheets CSV.
+
+## Content updates and crawl endpoints
+
+Public reads are cached for 60 seconds. For immediate updates, configure the DASHBOARD frontend webhook to POST to `/api/webhooks/revalidate` (or `/api/revalidate`) and set the same `REVALIDATION_SECRET` in the deployment environment. The receiver verifies the public site key and DASHBOARD signature. Keep the revalidation secret server-side.
+
+The site exposes `/robots.txt`, `/sitemap.xml`, and `/sitemap.txt`. The footer reads published legal and policy pages from DASHBOARD. Each published page is served at its CMS slug.
+
 First, run the development server:
 
 ```bash

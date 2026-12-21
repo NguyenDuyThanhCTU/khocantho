@@ -1,59 +1,62 @@
 import { Metadata } from "next";
+import { missingPageMetadata, pageMetadata, pageSummary } from "@/lib/page-metadata";
 import { notFound } from "next/navigation";
-import { getRouteBySlug, getAllRoutes } from "@/lib/routesMockup";
+import { getServiceCategories, getServiceRoute, getSiteContact } from "@/lib/dashboard";
+import { homeBreadcrumb, serviceSchema } from "@/lib/structured-data";
+import DetailStructuredData from "@/components/Layout/DetailStructuredData";
 import ServiceHero from "@/components/service/ServiceHero";
 import ServiceDetails from "@/components/service/ServiceDetails";
+import { getUsShippingRates } from "@/lib/us-shipping-rates";
 
 interface Props {
   params: { slug: string };
 }
 
-// Hàm này giúp Next.js tạo sẵn các đường dẫn tĩnh (SSG) khi build, web sẽ chạy nhanh như điện
-export async function generateStaticParams() {
-  const routes = await getAllRoutes();
-  return routes.map((route) => ({
-    slug: route.slug,
-  }));
-}
-
 // TẠO METADATA ĐỘNG CHUẨN SEO
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const route = await getRouteBySlug(params.slug);
+  const route = await getServiceRoute(params.slug);
+  if (!route) return missingPageMetadata("Không tìm thấy dịch vụ");
 
-  if (!route) {
-    return { title: "Không tìm thấy dịch vụ | An Tâm Express" };
-  }
-
-  return {
-    title: `${route.title} | An Tâm Express`,
-    description: route.excerpt,
-    keywords: `gửi hàng đi ${route.country}, gửi hàng ${route.country} từ Cần Thơ, chuyển phát nhanh ${route.country}`,
-    openGraph: {
-      title: route.title,
-      description: route.excerpt,
-      images: [route.coverImage],
-      type: "website",
-    },
-  };
+  return pageMetadata({
+    path: `/dich-vu/${encodeURIComponent(route.slug)}`,
+    title: route.seoTitle?.trim() || route.title,
+    description: pageSummary(route.seoDescription, route.excerpt, route.description),
+    image: route.coverImage,
+  });
 }
 
 // GIAO DIỆN CHÍNH (LẮP RÁP CÁC COMPONENT)
 export default async function ServiceDetailPage({ params }: Props) {
-  // Lấy dữ liệu từ Mockup API (Giả lập Database)
-  const route = await getRouteBySlug(params.slug);
+  const route = await getServiceRoute(params.slug);
 
   // Nếu nhập sai URL (VD: /dich-vu/nuoc-la), trả về trang 404
   if (!route) {
     notFound();
   }
 
+  const [usRates, contact, categories] = await Promise.all([
+    route.slug === "gui-hang-di-my" ? getUsShippingRates() : undefined,
+    getSiteContact(),
+    getServiceCategories(),
+  ]);
+  const path = `/dich-vu/${encodeURIComponent(route.slug)}`;
+  const category = categories.find((category) => category.slug === route.category?.slug);
+  const parent = category
+    ? { name: category.name, path: `/danh-muc/${encodeURIComponent(category.slug)}` }
+    : { name: "Bảng giá gửi hàng quốc tế", path: "/bang-gia" };
+
   return (
-    <main className="min-h-screen">
+    <div className="bg-slate-50">
+      <DetailStructuredData
+        breadcrumbs={[homeBreadcrumb, parent, { name: route.title, path }]}
+        entity={serviceSchema(route, path, contact)}
+        breadcrumbClassName="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-2.5"
+      />
       {/* Khối 1: Hero Banner (Client Component) */}
       <ServiceHero route={route} />
 
       {/* Khối 2: Chi tiết nội dung, Quy định, FAQs (Client Component) */}
-      <ServiceDetails route={route} />
-    </main>
+      <ServiceDetails route={route} usRates={usRates} />
+    </div>
   );
 }

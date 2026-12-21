@@ -1,160 +1,180 @@
 "use client";
 
+import ContentToc, { buildContentToc } from "@/components/Layout/ContentToc";
+import { useSiteContact } from "@/components/Layout/SiteContactProvider";
+
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   CheckCircle2,
   XCircle,
   ChevronDown,
-  HelpCircle,
   PackageCheck,
   PackageX,
 } from "lucide-react";
-import { ServiceRoute } from "@/lib/routesMockup";
+import type { ServiceRoute } from "@/lib/content-types";
 import { cn } from "@/lib/utils";
+import type { UsShippingRates } from "@/lib/us-shipping-rates";
+import QuickShippingCalculator from "./QuickShippingCalculator";
 
-export default function ServiceDetails({ route }: { route: ServiceRoute }) {
+export default function ServiceDetails({ route, usRates }: { route: ServiceRoute; usRates?: UsShippingRates }) {
+  const contact = useSiteContact();
   const [openFAQ, setOpenFAQ] = useState<number | null>(0);
+  const { html, headings } = buildContentToc(route.description);
+  const hasToc = headings.length >= 2;
 
   return (
-    <section className="py-24 bg-slate-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-16">
+    <section className="bg-slate-50 py-5 sm:py-7" aria-label="Chi tiết dịch vụ">
+      <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 grid gap-5 lg:gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,30%)]">
         {/* CỘT TRÁI: Nội dung chính & Quy định */}
-        <div className="lg:col-span-8 space-y-16">
+        <div className="min-w-0 space-y-6 sm:space-y-8">
           {/* HTML Description (SEO Content) */}
-          <article
-            className="prose prose-lg prose-slate max-w-none 
-              prose-headings:text-brand-blue prose-headings:font-black
-              prose-strong:text-brand-orange prose-ul:marker:text-brand-orange
-              bg-white p-8 md:p-12 rounded-[2rem] shadow-xl shadow-slate-200/50 border border-slate-100"
-            dangerouslySetInnerHTML={{ __html: route.description }}
-          />
+          <article className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+            <ContentToc headings={headings} mobile />
+            <div className="ck-content service-article break-words [&_h2]:mb-3 [&_h2]:mt-7 [&_h2:first-child]:mt-0 [&_h3]:mt-5 [&_h4]:mb-2 [&_h4]:mt-4 [&_h4]:font-semibold [&_p]:my-3" dangerouslySetInnerHTML={{ __html: html }} />
+          </article>
 
           {/* Hàng hóa Cho phép / Cấm */}
-          <div>
-            <h3 className="text-3xl font-black text-brand-blue mb-8">
+          {(route.allowedItems.length > 0 || route.restrictedItems.length > 0) && <div>
+            <h2 className="mb-3 text-xl font-extrabold text-brand-navy sm:text-2xl">
               Danh mục hàng hóa gửi đi {route.country}
-            </h3>
-            <div className="grid md:grid-cols-2 gap-6">
+            </h2>
+            <div className="grid gap-3 sm:grid-cols-2">
               {/* Cho phép */}
-              <div className="bg-emerald-50/50 border border-emerald-100 p-8 rounded-[2rem]">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center">
-                    <PackageCheck className="w-6 h-6 text-emerald-600" />
+              {route.allowedItems.length > 0 && <div className="bg-emerald-50/50 border border-emerald-100 rounded-xl p-4">
+                <div className="mb-3 flex items-center gap-2">
+                  <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-emerald-100">
+                    <PackageCheck className="h-4 w-4 text-emerald-600" />
                   </div>
-                  <h4 className="text-xl font-bold text-emerald-900">
+                  <h4 className="text-base font-bold text-emerald-900">
                     Được phép gửi
                   </h4>
                 </div>
-                <ul className="space-y-4">
+                <ul className="space-y-2">
                   {route.allowedItems.map((item, idx) => (
                     <li
                       key={idx}
-                      className="flex items-start gap-3 text-emerald-800 text-sm font-medium"
+                      className="flex items-start gap-2 text-emerald-800 text-sm font-medium"
                     >
                       <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
                       {item}
                     </li>
                   ))}
                 </ul>
-              </div>
+              </div>}
 
               {/* Cấm / Hạn chế */}
-              <div className="bg-rose-50/50 border border-rose-100 p-8 rounded-[2rem]">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-12 h-12 bg-rose-100 rounded-full flex items-center justify-center">
-                    <PackageX className="w-6 h-6 text-rose-600" />
+              {route.restrictedItems.length > 0 && <div className="bg-rose-50/50 border border-rose-100 rounded-xl p-4">
+                <div className="mb-3 flex items-center gap-2">
+                  <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-rose-100">
+                    <PackageX className="h-4 w-4 text-rose-600" />
                   </div>
-                  <h4 className="text-xl font-bold text-rose-900">
+                  <h4 className="text-base font-bold text-rose-900">
                     Cấm / Hạn chế
                   </h4>
                 </div>
-                <ul className="space-y-4">
+                <ul className="space-y-2">
                   {route.restrictedItems.map((item, idx) => (
                     <li
                       key={idx}
-                      className="flex items-start gap-3 text-rose-800 text-sm font-medium"
+                      className="flex items-start gap-2 text-rose-800 text-sm font-medium"
                     >
                       <XCircle className="w-5 h-5 text-rose-500 shrink-0" />
                       {item}
                     </li>
                   ))}
                 </ul>
-              </div>
+              </div>}
             </div>
-          </div>
+          </div>}
         </div>
 
-        {/* CỘT PHẢI: FAQs */}
-        <div className="lg:col-span-4">
-          <div className="sticky top-24">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-orange/10 text-brand-orange font-bold text-sm uppercase tracking-wider mb-6">
-              <HelpCircle className="w-4 h-4" /> Góc giải đáp
-            </div>
-            <h3 className="text-3xl font-black text-brand-blue mb-8">
-              Câu hỏi thường gặp
-            </h3>
+        <aside
+          aria-label="Thông tin hỗ trợ gửi hàng"
+          className={cn("flex min-w-0 flex-col gap-4 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start", usRates && "max-lg:order-first")}
+        >
+          {(usRates || hasToc || route.faqs.length > 0) && (
+            <div className={cn(
+              "space-y-4 sm:space-y-5 lg:min-h-0 lg:overflow-y-auto lg:p-px",
+              !usRates && !route.faqs.length && "hidden lg:block",
+            )}>
+              {usRates && <QuickShippingCalculator rates={usRates} />}
+              {hasToc && (
+                <div className="hidden lg:block">
+                  <ContentToc headings={headings} sticky={false} scrollInside={false} />
+                </div>
+              )}
+              {route.faqs.length > 0 && (
+                <section>
+                  <h2 className="mb-3 text-xl font-extrabold text-brand-navy sm:text-2xl">
+                    Câu hỏi thường gặp
+                  </h2>
 
-            <div className="space-y-4">
-              {route.faqs.map((faq, index) => {
-                const isOpen = openFAQ === index;
-                return (
-                  <div
-                    key={index}
-                    className={cn(
-                      "bg-white border rounded-2xl overflow-hidden transition-all duration-300",
-                      isOpen
-                        ? "border-brand-orange shadow-lg shadow-brand-orange/5"
-                        : "border-slate-200 hover:border-brand-orange/50",
-                    )}
-                  >
-                    <button
-                      onClick={() => setOpenFAQ(isOpen ? null : index)}
-                      className="w-full flex items-center justify-between p-5 text-left font-bold text-slate-800"
-                    >
-                      <span className="pr-4">{faq.question}</span>
-                      <ChevronDown
-                        className={cn(
-                          "w-5 h-5 shrink-0 transition-transform duration-300",
-                          isOpen && "rotate-180 text-brand-orange",
-                        )}
-                      />
-                    </button>
-
-                    <AnimatePresence>
-                      {isOpen && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: "auto", opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.3 }}
+                  <div className="space-y-2">
+                    {route.faqs.map((faq, index) => {
+                      const isOpen = openFAQ === index;
+                      return (
+                        <div
+                          key={index}
+                          className={cn(
+                            "bg-white border rounded-xl overflow-hidden transition-all duration-300",
+                            isOpen
+                              ? "border-brand-orange shadow-lg shadow-brand-orange/5"
+                              : "border-slate-200 hover:border-brand-orange/50",
+                          )}
                         >
-                          <div className="p-5 pt-0 text-slate-600 text-sm leading-relaxed border-t border-slate-50 mt-2">
-                            {faq.answer}
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                );
-              })}
-            </div>
+                          <button
+                            type="button"
+                            aria-expanded={isOpen}
+                            onClick={() => setOpenFAQ(isOpen ? null : index)}
+                            className="flex min-h-11 w-full items-center justify-between gap-2 p-3.5 text-left text-sm font-bold text-slate-800"
+                          >
+                            <span>{faq.question}</span>
+                            <ChevronDown
+                              className={cn(
+                                "w-5 h-5 shrink-0 transition-transform duration-300",
+                                isOpen && "rotate-180 text-brand-orange",
+                              )}
+                            />
+                          </button>
 
-            {/* Box CTA Mini */}
-            <div className="mt-8 bg-brand-blue p-8 rounded-3xl text-center">
+                          <AnimatePresence>
+                            {isOpen && (
+                              <motion.div
+                                initial={{ height: 0, opacity: 0 }}
+                                animate={{ height: "auto", opacity: 1 }}
+                                exit={{ height: 0, opacity: 0 }}
+                                transition={{ duration: 0.3 }}
+                              >
+                                <div className="px-3.5 pb-3.5 text-sm leading-relaxed text-slate-600">
+                                  {faq.answer}
+                                </div>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
+            </div>
+          )}
+          {!usRates && (
+            <div className="shrink-0 rounded-xl bg-brand-navy p-4 text-center">
               <h4 className="text-white font-bold mb-2">Vẫn còn thắc mắc?</h4>
-              <p className="text-slate-400 text-sm mb-6">
+              <p className="mb-3 text-sm text-slate-300">
                 Gọi ngay cho chúng tôi để được giải đáp.
               </p>
               <a
-                href="tel:0777697056"
-                className="inline-block px-6 py-3 bg-white text-brand-blue font-bold rounded-xl hover:bg-brand-orange hover:text-white transition-colors"
+                href={contact.tel}
+                className="inline-flex min-h-11 items-center rounded-lg bg-white px-4 py-2 text-sm font-bold text-brand-navy transition-colors hover:bg-brand-orange hover:text-white"
               >
-                Gọi Hotline 0777 697 056
+                Gọi Hotline {contact.phone}
               </a>
             </div>
-          </div>
-        </div>
+          )}
+        </aside>
       </div>
     </section>
   );

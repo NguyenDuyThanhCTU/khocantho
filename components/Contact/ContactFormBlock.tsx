@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useSiteContact } from "@/components/Layout/SiteContactProvider";
+
+import type { RoutePricing } from "@/lib/dashboard";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Phone,
   MessageCircle,
   Mail,
-  Clock,
   Send,
   Globe2,
   Loader2,
@@ -14,41 +16,66 @@ import {
   AlertCircle,
 } from "lucide-react";
 
-export default function ContactFormBlock() {
-  // Quản lý trạng thái form
+export default function ContactFormBlock({ routes, destination, shippingPackage, weight, dimensions }: {
+  routes: RoutePricing;
+  destination?: string;
+  shippingPackage?: string;
+  weight?: string;
+  dimensions?: string;
+}) {
+  const contact = useSiteContact();
+  const countries = [...new Set(routes.map((route) => route.country))];
+  const selectedCountry = countries.find((country) => country.localeCompare(destination ?? "", "vi", { sensitivity: "base" }) === 0) ?? destination;
+  const additionalCountry = selectedCountry && selectedCountry !== "Khác" && !countries.includes(selectedCountry);
+  const shipmentNotes = [
+    shippingPackage && "Gói gửi: " + shippingPackage + ".",
+    dimensions && "Kích thước kiện hàng: " + dimensions + " cm.",
+  ].filter(Boolean).join("\n");
+  const pendingQuote = useRef<{ body: string; key: string }>();
+  const resetStatusTimer = useRef<ReturnType<typeof setTimeout>>();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<
     "idle" | "success" | "error"
   >("idle");
 
-  // HÀM XỬ LÝ SUBMIT QUA FORMSUBMIT AJAX
+  useEffect(() => () => clearTimeout(resetStatusTimer.current), []);
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    clearTimeout(resetStatusTimer.current);
     setIsSubmitting(true);
     setSubmitStatus("idle");
 
     const form = e.currentTarget;
-    const formData = new FormData(form);
+    const fields = new FormData(form);
+    const body = JSON.stringify({
+      fullName: fields.get("fullName"),
+      phone: fields.get("phone"),
+      destination: fields.get("destination"),
+      weight: fields.get("weight"),
+      message: fields.get("message"),
+    });
 
     try {
-      // THAY ĐỊA CHỈ EMAIL CỦA BẠN VÀO ĐÂY (nhớ giữ lại chữ /ajax/ phía trước)
-      const response = await fetch(
-        "https://formsubmit.co/ajax/vanchuyenklat.express@gmail.com",
-        {
-          method: "POST",
-          headers: {
-            Accept: "application/json",
-          },
-          body: formData,
+      if (pendingQuote.current?.body !== body) {
+        pendingQuote.current = { body, key: crypto.randomUUID() };
+      }
+      const response = await fetch("/api/quote", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": pendingQuote.current.key,
         },
-      );
+        body,
+      });
 
       if (response.ok) {
+        pendingQuote.current = undefined;
         setSubmitStatus("success");
         form.reset(); // Xóa trắng form sau khi gửi thành công
 
         // Tắt thông báo thành công sau 5 giây
-        setTimeout(() => setSubmitStatus("idle"), 5000);
+        resetStatusTimer.current = setTimeout(() => setSubmitStatus("idle"), 5000);
       } else {
         setSubmitStatus("error");
       }
@@ -71,7 +98,7 @@ export default function ContactFormBlock() {
               Thông tin liên hệ
             </h3>
             <p className="text-slate-600 mb-10">
-              Phản hồi trong vòng 5 phút (kể cả thứ 7, Chủ Nhật).
+              Chọn kênh liên hệ thuận tiện hoặc gửi yêu cầu qua biểu mẫu.
             </p>
 
             <div className="space-y-8">
@@ -81,13 +108,13 @@ export default function ContactFormBlock() {
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-slate-500 mb-1 uppercase tracking-wider">
-                    Hotline tư vấn 24/7
+                    Hotline tư vấn
                   </p>
                   <a
-                    href="tel:0777697056"
+                    href={contact.tel}
                     className="text-2xl font-black text-[#0A192F] hover:text-brand-orange transition-colors"
                   >
-                    0777 697 056
+                    {contact.phone}
                   </a>
                 </div>
               </div>
@@ -101,11 +128,11 @@ export default function ContactFormBlock() {
                     Hỗ trợ qua Zalo
                   </p>
                   <a
-                    href="https://zalo.me/0777697056"
+                    href={contact.zalo}
                     target="_blank"
                     className="text-xl font-bold text-slate-800 hover:text-blue-600 transition-colors"
                   >
-                    Duy Thanh - Gửi Hàng Đi Nước Ngoài
+                    {contact.phone}
                   </a>
                 </div>
               </div>
@@ -119,26 +146,20 @@ export default function ContactFormBlock() {
                     Email hỗ trợ
                   </p>
                   <a
-                    href="mailto:vanchuyenklat.express@gmail.com"
+                    href={`mailto:${contact.email}`}
                     className="text-lg font-bold text-slate-800 hover:text-emerald-600 transition-colors"
                   >
-                    vanchuyenklat.express@gmail.com
+                    {contact.email}
                   </a>
                 </div>
               </div>
             </div>
 
-            <div className="mt-12 pt-8 border-t border-slate-200">
-              <div className="flex items-center gap-3 text-slate-600 font-medium">
-                <Clock className="w-5 h-5 text-brand-orange" />
-                Giờ làm việc: 08:00 - 20:00 (Thứ 2 - Chủ Nhật)
-              </div>
-            </div>
           </div>
         </div>
 
-        {/* CỘT PHẢI: Form liên hệ / Báo giá CÓ TÍCH HỢP FORMSUBMIT */}
-        <div className="lg:w-7/12 p-8 md:p-12 bg-white relative">
+        {/* CỘT PHẢI: Form liên hệ / Báo giá */}
+        <div id="bao-gia" className="scroll-mt-24 lg:w-7/12 p-8 md:p-12 bg-white relative">
           <h3 className="text-2xl font-extrabold text-[#0A192F] mb-2">
             Gửi yêu cầu báo giá
           </h3>
@@ -148,18 +169,6 @@ export default function ContactFormBlock() {
           </p>
 
           <form className="space-y-6" onSubmit={handleSubmit}>
-            {/* --- CÁC FIELD ẨN CỦA FORMSUBMIT --- */}
-            {/* Tắt Captcha hình ảnh gây phiền cho user */}
-            <input type="hidden" name="_captcha" value="false" />
-            {/* Tiêu đề Email gửi về Admin */}
-            <input
-              type="hidden"
-              name="_subject"
-              value="🔥 [An Tâm Express] Yêu cầu báo giá mới từ Website!"
-            />
-            {/* Format email nhận được dưới dạng bảng cho đẹp */}
-            <input type="hidden" name="_template" value="table" />
-
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
                 <label className="text-sm font-bold text-slate-700">
@@ -167,7 +176,7 @@ export default function ContactFormBlock() {
                 </label>
                 <input
                   type="text"
-                  name="Tên_Khách_Hàng" // Tên cột sẽ hiện trong email
+                  name="fullName"
                   required
                   placeholder="VD: Nguyễn Văn A"
                   className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-orange/50 focus:border-brand-orange transition-all font-medium text-slate-800"
@@ -179,7 +188,7 @@ export default function ContactFormBlock() {
                 </label>
                 <input
                   type="tel"
-                  name="Số_Điện_Thoại"
+                  name="phone"
                   required
                   placeholder="0901 234 567"
                   className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-orange/50 focus:border-brand-orange transition-all font-medium text-slate-800"
@@ -192,19 +201,14 @@ export default function ContactFormBlock() {
                 <label className="text-sm font-bold text-slate-700">
                   Gửi hàng đến quốc gia nào?
                 </label>
-                <select
-                  name="Quốc_Gia_Đích"
+                <select defaultValue={selectedCountry || ""}
+                  name="destination"
                   required
                   className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-orange/50 focus:border-brand-orange transition-all font-medium text-slate-800 appearance-none"
                 >
                   <option value="">-- Chọn quốc gia --</option>
-                  <option value="Mỹ (USA)">Mỹ (USA)</option>
-                  <option value="Úc (Australia)">Úc (Australia)</option>
-                  <option value="Canada">Canada</option>
-                  <option value="Đài Loan - Hàn Quốc">
-                    Đài Loan - Hàn Quốc
-                  </option>
-                  <option value="Châu Âu">Châu Âu</option>
+                  {countries.map((country) => <option key={country} value={country}>{country}</option>)}
+                  {additionalCountry && <option value={selectedCountry}>{selectedCountry}</option>}
                   <option value="Khác">Quốc gia khác...</option>
                 </select>
               </div>
@@ -214,7 +218,10 @@ export default function ContactFormBlock() {
                 </label>
                 <input
                   type="number"
-                  name="Trọng_Lượng_Dự_Kiến"
+                  name="weight" defaultValue={weight}
+                  min="0"
+                  step="any"
+                  inputMode="decimal"
                   placeholder="VD: 15"
                   className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-orange/50 focus:border-brand-orange transition-all font-medium text-slate-800"
                 />
@@ -226,7 +233,7 @@ export default function ContactFormBlock() {
                 Loại hàng hóa & Ghi chú thêm
               </label>
               <textarea
-                name="Nội_Dung_Chi_Tiết"
+                name="message" defaultValue={shipmentNotes || undefined}
                 rows={4}
                 required
                 placeholder="VD: Mình cần gửi khô cá lóc, tôm khô và 1 ít mỹ phẩm đi bang California..."

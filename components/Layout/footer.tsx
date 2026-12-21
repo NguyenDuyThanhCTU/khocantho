@@ -1,234 +1,141 @@
-// components/layout/Footer.tsx
+'use client'
+import Image from "next/image";
 import Link from "next/link";
-import {
-  PlaneTakeoff,
-  MapPin,
-  Mail,
-  Phone,
-  Facebook,
-  Youtube,
-  Instagram,
-} from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
+import type { RoutePricing, SiteContact, StoreBranch } from "@/lib/dashboard";
+import { useEffect, useState } from "react";
 
-export default function Footer() {
+type Props = {
+  contact: SiteContact;
+  branches: StoreBranch[];
+  routes: Pick<RoutePricing[number], "slug" | "title">[];
+  policies: { slug: string; title: string }[];
+};
+
+export default function Footer({ contact, branches, routes, policies }: Props) {
+  const channels = [
+    {
+      name: "Facebook",
+      href: contact.facebook,
+      image: "https://upload.wikimedia.org/wikipedia/commons/0/05/Facebook_Logo_%282019%29.png",
+    },
+    {
+      name: "Zalo",
+      href: contact.zalo,
+      image: "https://upload.wikimedia.org/wikipedia/commons/9/91/Icon_of_Zalo.svg",
+    },
+    {
+      name: "TikTok",
+      href: contact.tiktok,
+      image: "https://upload.wikimedia.org/wikipedia/commons/a/a6/Tiktok_icon.svg",
+    },
+  ].filter(({ href }) => Boolean(href));
+
+
+    const [dmcaUrl, setDmcaUrl] = useState(
+    "https://www.dmca.com/Protection/Status.aspx?ID=7dd35b48-ff2b-4396-9248-30ff209f2131"
+  );
+
+  useEffect(() => {
+    setDmcaUrl(
+      `https://www.dmca.com/Protection/Status.aspx?ID=7dd35b48-ff2b-4396-9248-30ff209f2131&refurl=${encodeURIComponent(
+        window.location.origin + window.location.pathname
+      )}`
+    );
+  }, []);
+
   return (
     <footer className="bg-brand-navy pt-16 pb-6 text-slate-300">
       <div className="container mx-auto px-4 md:px-8">
-        {/* Tier 1: 4 Cột Nội Dung */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
-          {/* Cột 1: Brand Info */}
+        <div className="mb-12 grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-6">
-            <Link href="/" className="flex items-center gap-2 text-white">
-              <img
-                className="w-40"
-                alt="logo"
-                src="https://pub-4123c2c442724ca69ecec2223d713b91.r2.dev/klatexpress/Logo.png"
-              />
+            <Link href="/" className="block font-bold text-white">
+              {contact.logo ? <img className="w-40" alt={contact.name} src={contact.logo} /> : contact.name}
             </Link>
-            <p className="text-sm leading-relaxed text-slate-400">
-              Đối tác vận chuyển quốc tế tin cậy của bạn. Chúng tôi chuyên cung
-              cấp giải pháp logistics toàn diện từ Miền Tây đi khắp thế giới với
-              cam kết an toàn, nhanh chóng và tối ưu chi phí.
+            <p className="text-sm leading-relaxed text-slate-300">
+              Đối tác vận chuyển quốc tế tin cậy của bạn. Chúng tôi chuyên cung cấp giải pháp logistics toàn diện từ Miền Tây đi khắp thế giới với cam kết an toàn, nhanh chóng và tối ưu chi phí.
             </p>
-            <div className="flex gap-4">
-              <a
-                href="#"
-                className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-brand-orange hover:text-white transition-colors"
-              >
-                <Facebook className="w-5 h-5" />
-              </a>
-              <a
-                href="#"
-                className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-brand-orange hover:text-white transition-colors"
-              >
-                <Youtube className="w-5 h-5" />
-              </a>
-              <a
-                href="#"
-                className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-brand-orange hover:text-white transition-colors"
-              >
-                <Instagram className="w-5 h-5" />
-              </a>
+            {channels.length > 0 && (
+              <nav aria-label="Kênh truyền thông">
+                <ul className="flex flex-wrap gap-2">
+                  {channels.map(({ name, href, image }) => (
+                    <li key={name}>
+                      <a
+                        href={href}
+                        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 text-sm font-semibold text-white transition-colors hover:bg-brand-orange focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                      >
+                        <Image src={image} alt="" width={20} height={20} unoptimized className="h-5 w-5 shrink-0 rounded-full bg-white object-contain" />
+                        {name}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
+            <div className="py-3">
+  <a
+    target="_blank"
+    rel="noopener noreferrer"
+    href={dmcaUrl}
+    title="DMCA.com Protection Status"
+    className="dmca-badge"
+  >
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img
+      src="https://images.dmca.com/Badges/dmca_protected_sml_120m.png?ID=7dd35b48-ff2b-4396-9248-30ff209f2131"
+      alt="DMCA.com Protection Status"
+      width="121"
+      height="24"
+    />
+  </a>
+</div>
+          </div>
+          {routes.length > 0 && (
+            <div>
+              <h2 className="mb-6 text-lg font-semibold text-white">Dịch vụ nổi bật</h2>
+              <ul className="space-y-3 text-sm">
+                {routes.map(({ slug, title }) => (
+                  <li key={slug}><Link href={`/dich-vu/${encodeURIComponent(slug)}`} className="transition-colors hover:text-brand-orange">{title}</Link></li>
+                ))}
+              </ul>
             </div>
-          </div>
-
-          {/* Cột 2: Dịch Vụ Nổi Bật */}
+          )}
           <div>
-            <h4 className="text-white font-semibold text-lg mb-6">
-              Dịch Vụ Nổi Bật
-            </h4>
+            <h2 className="mb-6 text-lg font-semibold text-white">Chính sách</h2>
             <ul className="space-y-3 text-sm">
-              <li>
-                <Link
-                  href="/dich-vu/my"
-                  className="hover:text-brand-orange transition-colors"
-                >
-                  Gửi hàng đi Mỹ
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/dich-vu/uc"
-                  className="hover:text-brand-orange transition-colors"
-                >
-                  Gửi hàng đi Úc
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/dich-vu/canada"
-                  className="hover:text-brand-orange transition-colors"
-                >
-                  Gửi hàng đi Canada
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/dich-vu/chau-a"
-                  className="hover:text-brand-orange transition-colors"
-                >
-                  Chuyển phát nhanh Châu Á
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/dich-vu/chau-au"
-                  className="hover:text-brand-orange transition-colors"
-                >
-                  Chuyển phát nhanh Châu Âu
-                </Link>
-              </li>
+              {policies.map(({ slug, title }) => (
+                <li key={slug}><Link href={`/${slug.split("/").map(encodeURIComponent).join("/")}`} className="transition-colors hover:text-brand-orange">{title}</Link></li>
+              ))}
             </ul>
           </div>
-
-          {/* Cột 3: Hỗ Trợ Khách Hàng */}
           <div>
-            <h4 className="text-white font-semibold text-lg mb-6">
-              Hỗ Trợ Khách Hàng
-            </h4>
-            <ul className="space-y-3 text-sm">
-              <li>
-                <Link
-                  href="/bang-gia"
-                  className="hover:text-brand-orange transition-colors"
-                >
-                  Bảng giá cước
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/quy-dinh-gui-hang"
-                  className="hover:text-brand-orange transition-colors"
-                >
-                  Quy định gửi hàng
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/huong-dan-dong-goi"
-                  className="hover:text-brand-orange transition-colors"
-                >
-                  Hướng dẫn đóng gói
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/cau-hoi-thuong-gap"
-                  className="hover:text-brand-orange transition-colors"
-                >
-                  Câu hỏi thường gặp (FAQ)
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/blogs"
-                  className="hover:text-brand-orange transition-colors"
-                >
-                  Tin tức & Sự kiện
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Cột 4: Hệ Thống Kho Nhận Hàng */}
-          <div>
-            <h4 className="text-white font-semibold text-lg mb-6">
-              Liên Hệ & Kho Bãi
-            </h4>
+            <h2 className="mb-6 text-lg font-semibold text-white">Liên hệ &amp; kho bãi</h2>
             <ul className="space-y-4 text-sm">
-              <li className="flex items-start gap-3">
-                <MapPin className="w-5 h-5 text-brand-orange shrink-0 mt-0.5" />
-                <span>
-                  <strong className="text-white">Trụ sở Bến Tre:</strong> F12A
-                  KĐT Hưng Phú, Phường Phú Tân, Tỉnh Vĩnh Long ( Bến Tre Cũ)
-                </span>
-              </li>
-              <li className="flex items-start gap-3">
-                <MapPin className="w-5 h-5 text-brand-orange shrink-0 mt-0.5" />
-                <span>
-                  <strong className="text-white">Kho Cần Thơ:</strong> 38/42 Mậu
-                  Thân, Phường Cái Khế, Thành Phố Cần Thơ (Phường An Hòa Cũ)
-                </span>
-              </li>
-              <li className="flex items-start gap-3">
-                <MapPin className="w-5 h-5 text-brand-orange shrink-0 mt-0.5" />
-                <span>
-                  <strong className="text-white">Kho TP. Hồ Chí Minh:</strong>{" "}
-                  45/10 Cao Lỗ, Phường Chánh Hưng, TP HCM
-                </span>
-              </li>
-              <li className="flex items-start gap-3">
-                <MapPin className="w-5 h-5 text-brand-orange shrink-0 mt-0.5" />
-                <span>
-                  <strong className="text-white">Kho Mỹ Tho Cũ</strong> 139/5
-                  Trần Hưng Đạo, Phường Thới Sơn, Tỉnh Đồng Tháp ( Mỹ Tho Cũ )
-                </span>
-              </li>
-
-              <li className="flex items-center gap-3 mt-4">
-                <Phone className="w-5 h-5 text-brand-orange" />
-                <span>
-                  Hotline: <Link href="tel:0911 204 954">0911 204 954</Link>
-                </span>
-              </li>
-
-              <li className="flex items-center gap-3">
-                <Mail className="w-5 h-5 text-brand-orange" />
-                <span>vanchuyenklat.express@gmail.com</span>
-              </li>
+              {branches.map((branch) => (
+                <li key={branch.id} className="flex items-start gap-3">
+                  <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-brand-orange" />
+                  <span><Link className="font-bold text-white" href={`/#${branch.id}`}>{branch.name}</Link>{" — "}{branch.address}</span>
+                </li>
+              ))}
+              {contact.tel && (
+                <li className="flex items-center gap-3">
+                  <Phone className="h-5 w-5 text-brand-orange" />
+                  <span>Hotline <Link href={contact.tel}>{contact.phone}</Link></span>
+                </li>
+              )}
+              {contact.email && (
+                <li className="flex items-center gap-3">
+                  <Mail className="h-5 w-5 text-brand-orange" />
+                  <a href={`mailto:${contact.email}`}>{contact.email}</a>
+                </li>
+              )}
             </ul>
           </div>
         </div>
-
-        {/* Tier 2: Footer Bottom */}
-        <div className="pt-8 border-t border-slate-700/50 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <p>
-            © {new Date().getFullYear()} www.khocantho.klatexpress.com. All
-            rights reserved.
-            <br />
-            Website được thiết kế bởi{" "}
-            <Link target="_blank" href="https://www.facebook.com/DuyThanhCTU/">
-              Duy Thanh
-            </Link>
-          </p>
+        <div className="flex flex-col items-center justify-between gap-4 border-t border-slate-700/50 pt-8 text-xs text-slate-400 md:flex-row">
+          <p>© {new Date().getFullYear()} <Link href={contact.website}>{new URL(contact.website).hostname}</Link></p>
           <div className="flex flex-wrap items-center gap-4 md:gap-6">
-            <Link
-              href="/dieu-khoan"
-              className="hover:text-white transition-colors"
-            >
-              Điều khoản sử dụng
-            </Link>
-            <span className="hidden md:inline text-slate-600">|</span>
-            <Link
-              href="/bao-mat"
-              className="hover:text-white transition-colors"
-            >
-              Chính sách bảo mật
-            </Link>
-            <span className="hidden md:inline text-slate-600">|</span>
-            <Link href="/gpkd" className="hover:text-white transition-colors">
-              Giấy phép kinh doanh
-            </Link>
+            <Link href="/phan-hoi-khach-hang" className="hover:text-white">Phản hồi khách hàng</Link>
           </div>
         </div>
       </div>

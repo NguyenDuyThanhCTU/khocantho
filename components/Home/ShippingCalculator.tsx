@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import { useState, useEffect, type ChangeEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Calculator,
@@ -13,44 +13,30 @@ import {
 } from "lucide-react";
 import Papa from "papaparse";
 import Link from "next/link";
-
-// DÁN LINK GOOGLE SHEET CSV CỦA BẠN VÀO ĐÂY
-const GOOGLE_SHEET_CSV_URL =
-  "https://docs.google.com/spreadsheets/d/e/2PACX-1vS7AEgKZDjgti2wnTg5yJJ-_vj5wTsxALNjjb_Nxcb8lwW9vkOdc7wrtMPlUIMxpg/pub?gid=2130172263&single=true&output=csv";
-
-const parseCurrency = (value: any) => {
-  if (!value) return 0;
-  return parseInt(String(value).replace(/\./g, "").trim(), 10);
-};
+import { calculateShippingEstimate, SHIPPING_CALCULATOR_CSV_URL, type ShippingRateRow } from "@/lib/shipping-estimate";
 
 export default function ShippingCalculator() {
-  const [pricingData, setPricingData] = useState<any>({});
+  const [pricingData, setPricingData] = useState<Record<string, ShippingRateRow>>({});
   const [isLoadingData, setIsLoadingData] = useState(true);
   const [selectedCountry, setSelectedCountry] = useState("");
   const [weight, setWeight] = useState("");
   const [length, setLength] = useState("");
   const [width, setWidth] = useState("");
   const [height, setHeight] = useState("");
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<ReturnType<typeof calculateShippingEstimate> | null>(null);
 
   useEffect(() => {
-    Papa.parse(GOOGLE_SHEET_CSV_URL, {
+    let active = true;
+    Papa.parse<ShippingRateRow>(SHIPPING_CALCULATOR_CSV_URL, {
       download: true,
       header: true,
       skipEmptyLines: true,
       complete: (results) => {
-        const parsedData: any = {};
-        results.data.forEach((row: any) => {
-          if (row.id) {
-            parsedData[row.id] = {
-              ...row,
-              features: row.features
-                ? row.features.split(";").map((f: any) => f.trim())
-                : [],
-            };
-          }
-        });
-        console.log(`Dữ liệu đã được tải thành công:`, parsedData, results);
+        if (!active) return;
+        const parsedData: Record<string, ShippingRateRow> = Object.create(null);
+        for (const row of results.data) {
+          if (row.id) parsedData[row.id] = row;
+        }
         setPricingData(parsedData);
         if (Object.keys(parsedData).length > 0) {
           setSelectedCountry(Object.keys(parsedData)[0]);
@@ -58,10 +44,12 @@ export default function ShippingCalculator() {
         setIsLoadingData(false);
       },
       error: (error) => {
+        if (!active) return;
         console.error("Lỗi khi tải dữ liệu:", error);
         setIsLoadingData(false);
       },
     });
+    return () => { active = false; };
   }, []);
 
   const currentConfig = pricingData[selectedCountry];
@@ -79,87 +67,22 @@ export default function ShippingCalculator() {
       return;
     }
 
-    const divisor = Number(currentConfig.divisor) || 5000;
-    const volumetricWeight = (l * w * h) / divisor;
-
-    // So sánh lấy số lớn hơn
-    let baseWeight = Math.max(actualWeight, volumetricWeight);
-
-    // Làm tròn 0.5kg (vd: 1.2 -> 1.5 | 1.6 -> 2.0 | 1.5 -> 1.5)
-    let chargeableWeight = Math.ceil(baseWeight * 2) / 2;
-    if (chargeableWeight < 1) chargeableWeight = 1;
-
-    let totalPrice = 0;
-
-    // Helper function kiểm tra xem số kg có lọt vào một Tier cụ thể không
-    const getTierRate = (minStr: any, maxStr: any, rateStr: any) => {
-      if (!minStr || !rateStr) return null;
-
-      const min = Number(minStr);
-      const max = maxStr ? Number(maxStr) : Infinity;
-
-      if (chargeableWeight >= min && chargeableWeight <= max) {
-        return parseCurrency(rateStr);
-      }
-      return null;
-    };
-
-    // Kiểm tra tuần tự từ T1 đến T4
-    let appliedTierRate =
-      getTierRate(
-        currentConfig.t1_min,
-        currentConfig.t1_max,
-        currentConfig.t1_rate,
-      ) ||
-      getTierRate(
-        currentConfig.t2_min,
-        currentConfig.t2_max,
-        currentConfig.t2_rate,
-      ) ||
-      getTierRate(
-        currentConfig.t3_min,
-        currentConfig.t3_max,
-        currentConfig.t3_rate,
-      ) ||
-      getTierRate(
-        currentConfig.t4_min,
-        currentConfig.t4_max,
-        currentConfig.t4_rate,
-      );
-
-    if (appliedTierRate !== null) {
-      totalPrice = chargeableWeight * appliedTierRate;
-    } else {
-      if (chargeableWeight % 1 === 0) {
-        let columnName = `kg_${chargeableWeight}`;
-        totalPrice = parseCurrency(currentConfig[columnName]);
-      } else {
-        let lowerWeight = Math.floor(chargeableWeight);
-        let upperWeight = Math.ceil(chargeableWeight);
-
-        let priceLower = parseCurrency(currentConfig[`kg_${lowerWeight}`]);
-        let priceUpper = parseCurrency(currentConfig[`kg_${upperWeight}`]);
-
-        totalPrice = (priceLower + priceUpper) / 2;
-      }
-    }
-
-    setResult({
-      price: totalPrice,
-      chargeableWeight: chargeableWeight,
-      actualWeight: actualWeight,
-      volumetricWeight: volumetricWeight,
-    });
+    setResult(calculateShippingEstimate(currentConfig, {
+      actualWeight,
+      length: l,
+      width: w,
+      height: h,
+    }));
   };
 
-  const handleCountryChange = (e: any) => {
+  const handleCountryChange = (e: ChangeEvent<HTMLSelectElement>) => {
     setSelectedCountry(e.target.value);
     setResult(null);
   };
 
   if (isLoadingData) {
     return (
-      <section className="py-20 bg-brand-900 text-white min-h-[600px] flex flex-col items-center justify-center">
+      <section id="calculator" className="py-20 bg-brand-900 text-white min-h-[600px] flex flex-col items-center justify-center">
         <Loader2 className="w-12 h-12 text-brand-400 animate-spin mb-4" />
         <p className="text-xl font-bold">Đang đồng bộ bảng giá mới nhất...</p>
       </section>
@@ -241,7 +164,7 @@ export default function ShippingCalculator() {
                         onChange={handleCountryChange}
                         className="w-full min-w-[200px] bg-transparent font-black text-xl md:text-2xl text-slate-900 outline-none cursor-pointer appearance-none"
                       >
-                        {Object.values(pricingData).map((cfg: any) => (
+                        {Object.values(pricingData).map((cfg) => (
                           <option key={cfg.id} value={cfg.id}>
                             {cfg.name}
                           </option>

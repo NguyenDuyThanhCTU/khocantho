@@ -2,6 +2,63 @@
 @tailwind components;
 @tailwind utilities;
 
+.service-article {
+  @apply overflow-x-auto text-base leading-relaxed text-slate-700;
+}
+
+.service-article :is(h2, h3, h4)[id] {
+  @apply scroll-mt-28;
+}
+
+.service-article h2 {
+  @apply mb-4 mt-10 text-2xl font-bold tracking-tight text-slate-900 first:mt-0;
+}
+
+.service-article h3 {
+  @apply mb-3 mt-7 text-xl font-semibold text-slate-900;
+}
+
+.service-article p,
+.service-article ul,
+.service-article ol,
+.service-article figure,
+.service-article table {
+  @apply my-4;
+}
+
+.service-article ul {
+  @apply list-disc space-y-2 pl-6;
+}
+
+.service-article ol {
+  @apply list-decimal space-y-2 pl-6;
+}
+
+.service-article a {
+  @apply break-words font-semibold text-blue-700 underline decoration-blue-300 underline-offset-2 hover:text-blue-900;
+}
+
+.service-article img {
+  @apply h-auto w-full rounded-xl;
+}
+
+.service-article figcaption {
+  @apply mt-2 text-sm text-slate-500;
+}
+
+.service-article table {
+  @apply w-full border-collapse text-left text-sm;
+}
+
+.service-article th,
+.service-article td {
+  @apply border border-slate-200 p-2 align-top sm:p-3;
+}
+
+.service-article th {
+  @apply bg-slate-100 font-semibold text-slate-900;
+}
+
 :root {
   --foreground-rgb: 0, 0, 0;
   --background-start-rgb: 214, 219, 220;
@@ -65,4 +122,21 @@ body > .skiptranslate {
   font-size: 16px !important;
   font-weight: 400;
   color: black;
+}
+
+/* Partner and testimonial strips use equal-width groups to loop without jumps. */
+@keyframes content-marquee {
+  to { transform: translateX(-50%); }
+}
+.marquee-track { animation: content-marquee 40s linear infinite; }
+.marquee-partners { animation-duration: 25s; }
+.marquee-reverse { animation-direction: reverse; animation-duration: 45s; }
+.marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
+.marquee:focus-within .marquee-track { animation: none; }
+.marquee:focus-within { overflow-x: auto; }
+.marquee-mask { background: linear-gradient(90deg, #f8fafc, transparent 8%, transparent 92%, #f8fafc); }
+@media (prefers-reduced-motion: reduce) {
+  .marquee { overflow-x: auto; }
+  .marquee-track { animation: none; }
+  .marquee-group[aria-hidden="true"], .marquee-mask { display: none; }
 }

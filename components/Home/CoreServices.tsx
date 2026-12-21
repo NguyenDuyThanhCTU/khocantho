@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, Variants } from "framer-motion";
+import Link from "next/link";
 import {
   Truck,
   ShieldCheck,
@@ -75,7 +76,10 @@ const SERVICES = [
   },
 ];
 
-export default function CoreServices() {
+type Category = { slug: string; name: string; description: string | null; itemCount: number };
+
+export default function CoreServices({ categories }: { categories: Category[] }) {
+  const available = categories.filter((category) => category.itemCount > 0);
   const containerVariants: Variants = {
     hidden: { opacity: 0 },
     visible: {
@@ -173,6 +177,22 @@ export default function CoreServices() {
             </motion.div>
           ))}
         </motion.div>
+
+        {available.length > 0 && (
+          <div id="danh-muc-dich-vu" className="mt-16 scroll-mt-28">
+            <h3 className="mb-6 text-center text-2xl font-extrabold text-brand-blue">Danh mục dịch vụ</h3>
+            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {available.map(({ slug, name, description }) => (
+                <li key={slug}>
+                  <Link href={`/danh-muc/${encodeURIComponent(slug)}`} className="block h-full rounded-3xl border border-slate-200 p-7 transition hover:border-brand-orange hover:shadow-lg">
+                    <h4 className="mb-2 text-xl font-bold text-brand-blue">{name}</h4>
+                    {description && <p className="text-slate-600">{description}</p>}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     </section>
   );

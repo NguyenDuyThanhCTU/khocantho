@@ -1,18 +1,18 @@
-import ContactFormBlock from "@/components/Contact/ContactFormBlock";
-import ContactHero from "@/components/Contact/ContactHero";
 import GallerySection from "@/components/Home/GallerySection";
-import { Metadata } from "next";
+import { getGallery } from "@/lib/dashboard";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
-  title: "Hình ảnh - An Tâm Express | Gửi Hàng Quốc Tế Từ Miền Tây",
-  description: "Hình ảnh - An Tâm Express | Gửi Hàng Quốc Tế Từ Miền Tây",
-  keywords: "Hình ảnh - An Tâm Express | Gửi Hàng Quốc Tế Từ Miền Tây",
-};
+export const metadata = pageMetadata({
+  path: "/hinh-anh",
+  title: "Thư viện hình ảnh đóng gói và gửi hàng | An Tâm Express",
+  description: "Xem các album ảnh đóng gói, chuẩn bị kiện và gửi hàng quốc tế tại An Tâm Express.",
+});
 
-export default function ContactPage() {
+export default async function GalleryPage() {
+  const gallery = await getGallery();
   return (
     <main className="min-h-screen bg-slate-50">
-      <GallerySection />
+      <GallerySection gallery={gallery} />
     </main>
   );
 }

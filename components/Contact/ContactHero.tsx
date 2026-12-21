@@ -50,9 +50,7 @@ export default function ContactHero() {
             </span>
           </motion.h1>
           <motion.p variants={fadeUp} className="text-lg text-slate-300">
-            Bạn cần gửi một kiện hàng gấp đi Mỹ? Hay cần tư vấn thủ tục nhập
-            khẩu vào Úc? Đội ngũ chuyên gia của An Tâm Express túc trực 24/7 để
-            giải đáp mọi thắc mắc của bạn.
+            Gửi yêu cầu báo giá hoặc liên hệ trực tiếp với An Tâm Express để được hỗ trợ.
           </motion.p>
         </motion.div>
       </div>

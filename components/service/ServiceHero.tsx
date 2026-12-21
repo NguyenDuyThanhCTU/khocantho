@@ -6,10 +6,9 @@ import {
   Clock,
   DollarSign,
   ShieldCheck,
-  MapPin,
 } from "lucide-react";
 import Link from "next/link";
-import { ServiceRoute } from "@/lib/routesMockup";
+import type { ServiceRoute } from "@/lib/content-types";
 import QuotePopup from "../ui/QuotePopup";
 import { useState } from "react";
 
@@ -17,68 +16,50 @@ export default function ServiceHero({ route }: { route: ServiceRoute }) {
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   return (
     <>
-      <section className="relative pt-32 pb-24 overflow-hidden bg-[#0A192F]">
+      <section className="relative overflow-hidden bg-[#0A192F] py-6 sm:py-8 lg:py-9">
         {/* Background Image with Overlay */}
         <div className="absolute inset-0 z-0">
-          <img
-            src={route.coverImage}
-            alt={route.title}
-            className="w-full h-full object-cover opacity-20"
-          />
+          {route.coverImage && <img src={route.coverImage} alt="" className="h-full w-full object-cover opacity-20" />}
           <div className="absolute inset-0 bg-gradient-to-t from-[#0A192F] via-[#0A192F]/80 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-r from-[#0A192F] via-[#0A192F]/50 to-transparent" />
         </div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          {/* Breadcrumb */}
+        <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 relative z-10">
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
-            className="flex items-center gap-3 mb-8"
+            className="mb-3"
           >
             <Link
               href="/bang-gia"
-              className="flex items-center gap-2 text-sm font-bold text-slate-400 hover:text-brand-orange transition-colors"
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-300 transition-colors hover:text-brand-orange"
             >
               <ArrowLeft className="w-4 h-4" /> Bảng giá
             </Link>
-            <span className="text-slate-600">/</span>
-            <span className="text-sm font-medium text-brand-orange">
-              {route.region}
-            </span>
-            <span className="text-slate-600">/</span>
-            <span className="text-sm font-medium text-slate-300">
-              {route.country}
-            </span>
           </motion.div>
 
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
+          <div className="grid items-start gap-5 lg:gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,30%)]">
             {/* Cột trái: Thông tin chính */}
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
             >
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 text-white font-bold text-sm uppercase tracking-wider mb-6 border border-white/20 backdrop-blur-md">
-                <MapPin className="w-4 h-4 text-brand-orange" /> Tuyến bay trọng
-                điểm
-              </div>
-
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-white leading-tight mb-6">
+              <h1 className="mb-3 break-words text-3xl font-black leading-tight text-white sm:text-4xl lg:text-5xl">
                 {route.title}
               </h1>
 
-              <p className="text-lg text-slate-300 mb-8 leading-relaxed max-w-xl">
+              <p className="mb-4 max-w-2xl text-base leading-relaxed text-slate-300">
                 {route.excerpt}
               </p>
 
-              <div className="flex flex-wrap items-center gap-4">
+              <div className="flex flex-wrap items-center gap-2">
                 {route.features.map((feature, idx) => (
                   <span
                     key={idx}
-                    className="flex items-center gap-2 text-sm font-medium text-white/90 bg-white/5 px-4 py-2 rounded-full border border-white/10"
+                    className="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-sm font-medium text-white/90"
                   >
-                    <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                    <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" />
                     {feature}
                   </span>
                 ))}
@@ -87,46 +68,39 @@ export default function ServiceHero({ route }: { route: ServiceRoute }) {
 
             {/* Cột phải: Box Báo Giá Nhanh */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="lg:justify-self-end w-full max-w-sm bg-white/10 backdrop-blur-xl border border-white/20 p-8 rounded-3xl shadow-2xl relative overflow-hidden"
+              className="relative min-w-0 overflow-hidden rounded-2xl border border-white/20 bg-white/10 p-4 shadow-lg backdrop-blur-xl sm:p-5"
             >
               <div className="absolute top-0 right-0 w-32 h-32 bg-brand-orange/20 rounded-bl-full blur-2xl" />
 
-              <h3 className="text-xl font-bold text-white mb-6">
-                Thông tin chuyến bay
-              </h3>
+              <h2 className="mb-3 text-lg font-bold text-white">
+                Thông tin vận chuyển
+              </h2>
 
-              <div className="space-y-6">
+              <div className="space-y-3">
                 <div>
-                  <p className="text-slate-400 text-sm font-medium mb-1 flex items-center gap-2">
-                    <Clock className="w-4 h-4" /> Thời gian toàn trình
+                  <p className="mb-1 flex items-center gap-1.5 text-sm font-medium text-slate-300">
+                    <Clock className="w-4 h-4" /> Thời gian dự kiến
                   </p>
-                  <p className="text-2xl font-black text-white">
-                    {route.estimatedTime}
+                  <p className="text-xl font-black text-white">
+                    {route.estimatedTime || "Liên hệ tư vấn"}
                   </p>
                 </div>
 
-                <div className="pt-6 border-t border-white/10">
-                  <p className="text-slate-400 text-sm font-medium mb-1 flex items-center gap-2">
-                    <DollarSign className="w-4 h-4" /> Cước phí tham khảo (Chỉ
-                    từ)
+                <div className="border-t border-white/10 pt-3">
+                  <p className="mb-1 flex items-center gap-1.5 text-sm font-medium text-slate-300">
+                    <DollarSign className="w-4 h-4" /> Cước phí tham khảo
                   </p>
-                  <div className="flex items-end gap-1">
-                    <span className="text-4xl font-black text-brand-orange">
-                      {route.basePrice}
-                    </span>
-                    <span className="text-slate-400 font-medium pb-1">
-                      vnđ/kg
-                    </span>
-                  </div>
+                  <p className="text-xl font-black text-brand-orange">{route.basePrice}</p>
                 </div>
               </div>
 
               <button
+                type="button"
                 onClick={() => setIsPopupOpen(true)}
-                className="mt-8 flex items-center justify-center w-full py-4 bg-brand-orange hover:bg-orange-600 text-white font-bold rounded-xl transition-all shadow-lg shadow-brand-orange/20"
+                className="mt-4 flex min-h-11 w-full items-center justify-center rounded-xl bg-brand-orange px-3 py-2 text-center font-bold text-white transition-colors hover:bg-orange-600"
               >
                 Nhận tư vấn lô hàng này
               </button>

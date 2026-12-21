@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useBodyScrollLock } from "@/components/Layout/useBodyScrollLock";
 import { motion, AnimatePresence } from "framer-motion";
 import { MapPin, X, ArrowRight, Truck, Map } from "lucide-react";
 import Link from "next/link";
@@ -11,17 +11,7 @@ interface QuotePopupProps {
 }
 
 export default function QuotePopup({ isOpen, onClose }: QuotePopupProps) {
-  // Khóa cuộn trang khi popup mở
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
-    return () => {
-      document.body.style.overflow = "unset";
-    };
-  }, [isOpen]);
+  useBodyScrollLock(isOpen);
 
   return (
     <AnimatePresence>
@@ -74,12 +64,7 @@ export default function QuotePopup({ isOpen, onClose }: QuotePopupProps) {
                     Bạn đang ở khu vực nào?
                   </h3>
                   <p className="text-slate-600 leading-relaxed text-sm">
-                    An Tâm Express hỗ trợ{" "}
-                    <strong className="text-brand-orange">
-                      lấy hàng tận nhà miễn phí
-                    </strong>{" "}
-                    khu vực Miền Tây. Hãy chọn kho gần bạn nhất để nhận báo giá
-                    ưu đãi và được phục vụ nhanh chóng.
+                    Chọn kho gần bạn để được tư vấn cách giao kiện và nhận báo giá.
                   </p>
                 </div>
 

@@ -1,5 +1,6 @@
 "use client";
 
+import type { RoutePricing } from "@/lib/dashboard";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -12,51 +13,10 @@ import {
 import { cn } from "@/lib/utils";
 import QuotePopup from "../ui/QuotePopup";
 
-const ROUTES = [
-  {
-    id: "us",
-    title: "Hoa Kỳ (USA)",
-    subtitle: "Tuyến đường huyết mạch",
-    desc: "Bao thuế nhập khẩu trọn gói. Xử lý mượt mà các mặt hàng khó như thực phẩm (khô, mắm), mỹ phẩm, yến sào với tỷ lệ thông quan 100%.",
-    time: "5 - 7 ngày",
-    tags: ["Bay thẳng mỗi ngày", "Bao thuế FDA"],
-    bgImage:
-      "bg-[url('https://pub-4123c2c442724ca69ecec2223d713b91.r2.dev/klatexpress/USA.jpg')] bg-cover bg-center",
-  },
-  {
-    id: "aus",
-    title: "Úc (Australia)",
-    subtitle: "Kết nối nhanh chóng",
-    desc: "Vận chuyển door-to-door đến Sydney, Melbourne, Brisbane. Miễn phí thùng carton và hỗ trợ đóng gói chuẩn chống va đập.",
-    time: "6 - 10 ngày",
-    tags: ["Door-to-Door", "Cước tiết kiệm"],
-    bgImage:
-      "bg-[url('https://pub-4123c2c442724ca69ecec2223d713b91.r2.dev/klatexpress/Uc.jpg')] bg-cover bg-center",
-  },
-  {
-    id: "eu",
-    title: "Châu Âu",
-    subtitle: "An toàn tuyệt đối",
-    desc: "Mạng lưới kết nối Đức, Pháp, Anh... Đội ngũ chứng từ hỗ trợ toàn bộ thủ tục MSDS, kiểm dịch cho hàng hóa Miền Tây xuất khẩu.",
-    time: "10 - 15 ngày",
-    tags: ["Khai báo điện tử", "Bảo hiểm 100%"],
-    bgImage:
-      "bg-[url('https://pub-4123c2c442724ca69ecec2223d713b91.r2.dev/klatexpress/Chau%20Au.jpg')] bg-cover bg-center",
-  },
-  {
-    id: "asia",
-    title: "Châu Á",
-    subtitle: "Cửa ngõ thị trường chung",
-    desc: "Hệ thống khai báo hải quan điện tử giúp hàng hóa thông quan nhanh chóng. Tracking minh bạch 24/7.",
-    time: "6 - 8 ngày",
-    tags: ["Hỗ trợ MSDS", "Chuyên nghiệp"],
-    bgImage:
-      "bg-[url('https://pub-4123c2c442724ca69ecec2223d713b91.r2.dev/klatexpress/Chau%20A.jpg')] bg-cover bg-center",
-  },
-];
-
-export default function PopularRoutes() {
-  const [activeId, setActiveId] = useState<string>("us");
+export default function PopularRoutes({ routes }: { routes: RoutePricing }) {
+  const featured = routes.filter((route) => route.isFeatured || route.categorySlug === "pho-bien-nhat");
+  const displayed = featured.length ? featured : routes.slice(0, 4);
+  const [activeId, setActiveId] = useState(displayed[0]?.slug);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
 
   return (
@@ -104,23 +64,21 @@ export default function PopularRoutes() {
               transition={{ delay: 0.2 }}
               className="text-lg text-slate-600"
             >
-              Với ưu thế đường bay thẳng và đối tác chiến lược tại hơn 200 quốc
-              gia, chúng tôi đưa hàng hóa từ Miền Tây vươn tầm thế giới một cách
-              an toàn nhất.
+              Chọn điểm đến để xem thông tin tuyến và chuẩn bị kiện hàng trước khi gửi.
             </motion.p>
           </div>
 
           {/* EXPANDING CARDS LAYOUT */}
           <div className="flex flex-col lg:flex-row w-full h-[800px] lg:h-[600px] gap-4">
-            {ROUTES.map((route) => {
-              const isActive = activeId === route.id;
+            {displayed.map((route) => {
+              const isActive = activeId === route.slug;
 
               return (
                 <motion.div
-                  key={route.id}
+                  key={route.slug}
                   layout
-                  onMouseEnter={() => setActiveId(route.id)}
-                  onClick={() => setActiveId(route.id)}
+                  onMouseEnter={() => setActiveId(route.slug)}
+                  onClick={() => setActiveId(route.slug)}
                   className={cn(
                     "relative rounded-[2rem] overflow-hidden cursor-pointer transition-all duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] flex flex-col justify-end group shadow-2xl shadow-slate-200/50",
                     isActive
@@ -132,9 +90,10 @@ export default function PopularRoutes() {
                   <div
                     className={cn(
                       "absolute inset-0 transition-transform duration-1000",
-                      route.bgImage,
+                      "bg-slate-700 bg-cover bg-center",
                       isActive ? "scale-105" : "scale-100 grayscale-[20%]",
                     )}
+                    style={route.image ? { backgroundImage: `url("${route.image}")` } : undefined}
                   />
 
                   {/* Lớp phủ Gradient TỐI DẦN XUỐNG DƯỚI để chữ Trắng bên trong Card nổi bật hoàn toàn */}
@@ -159,7 +118,7 @@ export default function PopularRoutes() {
                       )}
                     >
                       <h4 className="text-white text-2xl font-bold tracking-wider">
-                        {route.title}
+                        {route.country}
                       </h4>
                     </div>
 
@@ -174,7 +133,7 @@ export default function PopularRoutes() {
                     >
                       {!isActive && (
                         <h4 className="text-white text-2xl font-bold lg:hidden">
-                          {route.title}
+                          {route.country}
                         </h4>
                       )}
 
@@ -189,24 +148,24 @@ export default function PopularRoutes() {
                           >
                             <div className="flex items-center gap-3 mb-4">
                               <span className="bg-brand-orange px-3 py-1.5 rounded-full text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
-                                <Map className="w-3 h-3" /> {route.subtitle}
+                                <Map className="w-3 h-3" /> {route.region}
                               </span>
-                              <span className="bg-white/20 backdrop-blur-md px-3 py-1.5 rounded-full text-white text-xs font-bold flex items-center gap-1.5 border border-white/20">
+                              {route.time && <span className="bg-white/20 backdrop-blur-md px-3 py-1.5 rounded-full text-white text-xs font-bold flex items-center gap-1.5 border border-white/20">
                                 <Clock className="w-3 h-3" /> {route.time}
-                              </span>
+                              </span>}
                             </div>
 
                             <h4 className="text-4xl md:text-5xl font-black text-white mb-5 drop-shadow-md">
-                              {route.title}
+                              {route.country}
                             </h4>
 
                             <p className="text-slate-200 text-lg leading-relaxed mb-8 hidden md:block">
-                              {route.desc}
+                              {route.description}
                             </p>
 
                             {/* Features Tags */}
                             <div className="flex flex-wrap items-center gap-4 mb-8">
-                              {route.tags.map((tag, idx) => (
+                              {route.features.map((tag, idx) => (
                                 <div
                                   key={idx}
                                   className="flex items-center gap-2 text-white/90 font-medium"

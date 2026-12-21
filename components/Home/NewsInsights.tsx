@@ -1,12 +1,12 @@
 "use client";
 
 import { motion, Variants } from "framer-motion";
-import { ArrowRight, Calendar, User, BookOpen } from "lucide-react";
+import { ArrowRight, Calendar, BookOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
-import { BLOG_POSTS } from "@/lib/blogsMockup";
+import type { BlogPost } from "@/lib/content-types";
 
-export default function NewsInsights() {
+export default function NewsInsights({ posts }: { posts: BlogPost[] }) {
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -43,7 +43,7 @@ export default function NewsInsights() {
             </p>
           </div>
           <Link
-            href={`/blogs`}
+            href="/chuyen-muc"
             className="flex-shrink-0 flex items-center gap-2 text-brand-blue font-bold hover:text-brand-orange transition-colors group px-6 py-3 bg-white rounded-full shadow-sm border border-slate-200 hover:border-brand-orange/30"
           >
             Xem tất cả bài viết
@@ -59,36 +59,26 @@ export default function NewsInsights() {
           viewport={{ once: true, margin: "-100px" }}
           className="grid grid-cols-1 lg:grid-cols-3 gap-8"
         >
-          {BLOG_POSTS.map((article, index) => (
+          {posts.map((article, index) => (
             <motion.div
               key={article.id}
               variants={cardVariants}
               className={cn(
-                "group flex flex-col bg-white rounded-3xl overflow-hidden shadow-lg shadow-slate-200/40 border border-slate-100 transition-all duration-300 hover:shadow-2xl hover:shadow-brand-blue/10",
-                article.isFeatured ? "lg:col-span-2 lg:flex-row" : "col-span-1",
+                "group relative flex flex-col bg-white rounded-3xl overflow-hidden shadow-lg shadow-slate-200/40 border border-slate-100 transition-all duration-300 hover:shadow-2xl hover:shadow-brand-blue/10",
+                index === 0 ? "lg:col-span-2 lg:flex-row" : "col-span-1",
               )}
             >
               {/* Image Container */}
               <div
                 className={cn(
                   "relative overflow-hidden",
-                  article.isFeatured
+                  index === 0
                     ? "lg:w-1/2 min-h-[250px] lg:min-h-full"
                     : "w-full h-[240px]",
                 )}
               >
-                {/* Image Placeholder - Dùng next/image thực tế ở đây */}
-                <div
-                  className={cn(
-                    "absolute inset-0 transition-transform duration-700 group-hover:scale-105",
-                    article.coverImage,
-                  )}
-                >
-                  <img
-                    src={article.coverImage}
-                    alt=""
-                    className="object-cover w-full h-full"
-                  />
+                <div className="absolute inset-0 transition-transform duration-700 group-hover:scale-105">
+                  {article.coverImage && <img src={article.coverImage} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />}
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent lg:bg-gradient-to-r" />
                 </div>
 
@@ -104,7 +94,7 @@ export default function NewsInsights() {
               <div
                 className={cn(
                   "flex flex-col flex-1 p-8",
-                  article.isFeatured ? "lg:w-1/2 justify-center" : "",
+                  index === 0 ? "lg:w-1/2 justify-center" : "",
                 )}
               >
                 {/* Meta info */}
@@ -113,22 +103,17 @@ export default function NewsInsights() {
                     <Calendar className="w-4 h-4 text-brand-orange" />
                     {article.date}
                   </span>
-                  <span className="flex items-center gap-1.5">
-                    <User className="w-4 h-4 text-brand-orange" />
-
-                    {article.author.name}
-                  </span>
                 </div>
 
                 {/* Title */}
                 <h4
                   className={cn(
                     "font-bold text-slate-800 mb-4 group-hover:text-brand-orange transition-colors line-clamp-2",
-                    article.isFeatured ? "text-2xl md:text-3xl" : "text-xl",
+                    index === 0 ? "text-2xl md:text-3xl" : "text-xl",
                   )}
                 >
                   <Link
-                    href={`/${article.slug}`}
+                    href={`/bai-viet/${article.slug}`}
                     className="before:absolute before:inset-0"
                   >
                     {article.title}
@@ -142,7 +127,7 @@ export default function NewsInsights() {
 
                 {/* Read more link */}
                 <Link
-                  href={`/${article.slug}`}
+                  href={`/bai-viet/${article.slug}`}
                   className="mt-auto flex items-center gap-2 text-brand-blue font-bold text-sm uppercase tracking-wider group-hover:text-brand-orange transition-colors"
                 >
                   Đọc tiếp{" "}

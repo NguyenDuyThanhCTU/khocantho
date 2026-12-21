@@ -1,40 +1,41 @@
-import { BlogPost } from "@/lib/blogsMockup";
+import ContentToc, { buildContentToc } from "@/components/Layout/ContentToc";
+import type { BlogPost } from "@/lib/content-types";
 
 export default function BlogContent({ post }: { post: BlogPost }) {
+  const { html, headings } = buildContentToc(post.content);
+  const hasToc = headings.length >= 2;
+
   return (
-    <section className="py-16 bg-white">
-      <div className="max-w-4xl mx-auto px-4">
-        {/* Featured Image */}
-        <div className="relative aspect-[16/9] rounded-3xl overflow-hidden shadow-2xl mb-16 -mt-24 z-20">
+    <section
+      aria-label="Nội dung bài viết"
+      className={hasToc ? "grid gap-6 pt-4 sm:pt-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-8 xl:grid-cols-[minmax(0,1fr)_300px]" : "pt-4 sm:pt-6"}
+    >
+      <div className="min-w-0">
+        {post.coverImage && (
           <img
             src={post.coverImage}
             alt={post.title}
-            className="w-full h-full object-cover"
+            className="mb-4 aspect-video max-h-[360px] w-full rounded-xl bg-slate-100 object-cover sm:mb-5"
           />
-        </div>
+        )}
 
-        {/* Content Body */}
+        <ContentToc headings={headings} mobile />
         <article
-          className="prose prose-lg prose-slate max-w-none 
-            prose-headings:text-brand-blue prose-headings:font-black
-            prose-a:text-brand-orange prose-a:no-underline hover:prose-a:underline
-            prose-blockquote:border-l-brand-orange prose-blockquote:bg-slate-50 prose-blockquote:py-2 prose-blockquote:rounded-r-xl
-            prose-strong:text-brand-blue prose-img:rounded-3xl prose-img:shadow-lg"
-          dangerouslySetInnerHTML={{ __html: post.content }}
+          className="service-article break-words [&_h2]:mb-3 [&_h2]:mt-7 [&_h2:first-child]:mt-0 [&_h3]:mt-5 [&_h4]:mb-2 [&_h4]:mt-4 [&_h4]:font-semibold [&_p]:my-3"
+          dangerouslySetInnerHTML={{ __html: html }}
         />
 
-        {/* Tags */}
-        <div className="mt-16 pt-8 border-t border-slate-100 flex flex-wrap gap-2">
-          {post.tags.map((tag) => (
-            <span
-              key={tag}
-              className="px-4 py-2 bg-slate-100 text-slate-600 text-sm font-bold rounded-full hover:bg-brand-orange/10 hover:text-brand-orange transition-colors cursor-pointer"
-            >
-              #{tag}
-            </span>
-          ))}
-        </div>
+        {post.tags.length > 0 && (
+          <div className="mt-6 flex flex-wrap gap-2 border-t border-slate-200 pt-4" aria-label="Thẻ bài viết">
+            {post.tags.map((tag) => (
+              <span key={tag} className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+                #{tag}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
+      <ContentToc headings={headings} />
     </section>
   );
 }

@@ -1,16 +1,16 @@
-import { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
+import { getFaqs } from "@/lib/dashboard";
 import { MessageSquare } from "lucide-react";
 import FAQContainer from "@/components/StaticPages/FAQContainer";
 
-export const metadata: Metadata = {
-  title: "Câu Hỏi Thường Gặp (FAQ) | An Tâm Express",
-  description:
-    "Giải đáp mọi thắc mắc về dịch vụ gửi hàng đi Mỹ, Úc, Canada: Cách tính cước thể tích, giấy phép FDA, thủ tục hải quan, thời gian bay và đóng gói.",
-  keywords:
-    "câu hỏi gửi hàng đi mỹ, cách tính cước hàng không, FDA là gì, MSDS, An Tâm Express FAQ",
-};
+export const metadata = pageMetadata({
+  path: "/cau-hoi-thuong-gap",
+  title: "Câu hỏi thường gặp khi gửi hàng quốc tế | An Tâm Express",
+  description: "Giải đáp câu hỏi về cách tính cước, đóng gói, khai báo hàng hóa và thời gian vận chuyển quốc tế.",
+});
 
-export default function FAQPage() {
+export default async function FAQPage() {
+  const faqs = await getFaqs();
   return (
     <main className="min-h-screen bg-slate-50">
       {/* --- HERO SECTION --- */}
@@ -41,7 +41,7 @@ export default function FAQPage() {
 
       {/* --- INTERACTIVE FAQ CONTAINER --- */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
-        <FAQContainer />
+        <FAQContainer faqs={faqs} />
       </section>
     </main>
   );

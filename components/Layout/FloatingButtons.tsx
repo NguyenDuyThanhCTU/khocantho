@@ -1,4 +1,6 @@
 "use client";
+
+import { useSiteContact } from "@/components/Layout/SiteContactProvider";
 import { useState, useEffect } from "react";
 import { ArrowUp, Phone } from "lucide-react"; // Thay Menu bằng Phone cho nút trái hợp lý hơn, hoặc giữ Menu tùy bạn
 import Image from "next/image";
@@ -6,6 +8,7 @@ import Link from "next/link";
 import QuotePopup from "../ui/QuotePopup";
 
 export default function FloatingButtons() {
+  const contact = useSiteContact();
   const [showScroll, setShowScroll] = useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
 
@@ -30,21 +33,21 @@ export default function FloatingButtons() {
     {
       id: "zalo",
       name: "Chat Zalo",
-      href: "https://zalo.me/0777697056",
+      href: contact.zalo,
       image:
         "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Icon_of_Zalo.svg/120px-Icon_of_Zalo.svg.png",
     },
     {
       id: "facebook",
       name: "Facebook",
-      href: "https://www.facebook.com/guihangquoctemientay/",
+      href: contact.facebook,
       image:
         "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Facebook_Logo_%282019%29.png/120px-Facebook_Logo_%282019%29.png",
     },
     {
       id: "whatsapp",
       name: "WhatsApp",
-      href: "https://www.tiktok.com/@klatexpress",
+      href: contact.tiktok || "",
       image:
         "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Tiktok_icon.svg/120px-Tiktok_icon.svg.png?_=20240827133148",
     },
@@ -59,7 +62,7 @@ export default function FloatingButtons() {
         </div>
 
         <Link
-          href={`tel:0777697056`}
+          href={contact.tel}
           className="bg-[#ff3300] hover:bg-[#e62e00] text-white flex items-center gap-3 px-5 py-3 rounded-full shadow-xl transition-all transform hover:scale-105 group"
         >
           <div className="relative">
@@ -79,7 +82,7 @@ export default function FloatingButtons() {
       <div className="fixed bottom-6 right-6 z-40 flex flex-col items-center gap-3">
         {/* Danh sách Social Buttons */}
         <div className="flex flex-col gap-3 pb-2">
-          {socialLinks.map((item) => (
+          {socialLinks.filter((item) => item.href).map((item) => (
             <Link
               key={item.id}
               href={item.href}

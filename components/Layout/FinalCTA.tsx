@@ -73,16 +73,14 @@ export default function FinalCTA() {
               variants={fadeUp}
               className="text-5xl lg:text-7xl font-black leading-tight tracking-tighter mb-8 shadow-text"
             >
-              Nhận báo giá ngay <br />& Miễn phí lấy hàng
+              Nhận báo giá gửi hàng
             </motion.h2>
 
             <motion.p
               variants={fadeUp}
               className="text-xl lg:text-2xl text-orange-50/90 max-w-3xl mx-auto leading-relaxed mb-16 font-medium"
             >
-              Đừng ngần ngại liên hệ. Đội ngũ An Tâm Express luôn túc trực 24/7
-              để tư vấn phương án vận chuyển quốc tế tối ưu và tiết kiệm nhất
-              cho bạn.
+              Gửi điểm đến và thông tin kiện hàng để An Tâm Express tư vấn tuyến phù hợp.
             </motion.p>
 
             {/* Các nút Call-To-Action chính */}
@@ -91,7 +89,7 @@ export default function FinalCTA() {
               className="flex flex-col sm:flex-row gap-6 justify-center items-center"
             >
               <Link
-                href="/#calculator"
+                href="/tra-cuu-gia"
                 className="w-full sm:w-auto group flex items-center justify-center gap-3 px-12 py-5 bg-white text-brand-orange rounded-full font-extrabold text-lg transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:shadow-orange-950/20 active:scale-95 active:shadow-lg"
               >
                 <Calculator className="w-6 h-6 transform group-hover:rotate-12 transition-transform" />

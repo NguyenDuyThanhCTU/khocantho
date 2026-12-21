@@ -9,7 +9,6 @@ import {
   Headset,
   ArrowRight,
   CheckCircle2,
-  Star,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import QuotePopup from "../ui/QuotePopup";
@@ -80,7 +79,7 @@ const REASONS = [
 const STATS = [
   { number: "10+", label: "Năm kinh nghiệm" },
   { number: "50k+", label: "Kiện hàng thành công" },
-  { number: "200+", label: "Quốc gia kết nối" },
+  { number: "100+", label: "Quốc gia kết nối" },
   { number: "99%", label: "Tỷ lệ thông quan" },
 ];
 
@@ -94,7 +93,6 @@ export default function WhyChooseUs() {
     <>
       <section className="py-24 bg-slate-50 relative overflow-hidden">
         {/* Subtle Background Elements */}
-        <div className="absolute inset-0 bg-[url('/images/noise-pattern.png')] opacity-[0.02] mix-blend-overlay pointer-events-none" />
         <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-brand-blue/5 rounded-full blur-[100px] pointer-events-none" />
         <div className="absolute bottom-0 left-[-10%] w-[500px] h-[500px] bg-brand-orange/5 rounded-full blur-[120px] pointer-events-none" />
 
@@ -137,6 +135,8 @@ export default function WhyChooseUs() {
                 return (
                   <button
                     key={reason.id}
+                    type="button"
+                    aria-pressed={isActive}
                     onClick={() => setActiveTab(reason.id)}
                     className={cn(
                       "relative text-left p-6 rounded-2xl transition-all duration-300 w-full group",
@@ -236,7 +236,6 @@ export default function WhyChooseUs() {
                   )}
                 >
                   {/* Background Decor (Thay bằng ảnh thực tế sau này) */}
-                  <div className="absolute inset-0 opacity-20 bg-[url('/images/grid-pattern.svg')] mix-blend-overlay" />
                   <motion.div
                     initial={{ scale: 0.8, opacity: 0 }}
                     animate={{ scale: 1, opacity: 0.1 }}

@@ -1,0 +1,69 @@
+.preview {
+  position: relative;
+  container-type: inline-size;
+  --gallery-tile: calc((100cqw - 1rem) / 2);
+  --gallery-gap: 1rem;
+}
+
+.previewGrid {
+  max-height: calc(3.5 * var(--gallery-tile) + 3 * var(--gallery-gap));
+  overflow: hidden;
+}
+
+.previewAction {
+  display: flex;
+  justify-content: center;
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  align-items: flex-end;
+  min-height: calc(var(--gallery-tile) / 2 + var(--gallery-gap));
+  padding-bottom: 0.75rem;
+  background: linear-gradient(to bottom, transparent, #f8fafc 100%);
+  pointer-events: none;
+}
+
+@media (width < 768px) {
+  .previewGrid > :nth-child(n + 9) {
+    display: none;
+  }
+
+  .preview:not([data-overflow-mobile]) .previewAction {
+    position: static;
+    min-height: 0;
+    padding: 1.5rem 0 0;
+    background: none;
+  }
+}
+
+@media (768px <= width < 1024px) {
+  .preview {
+    --gallery-tile: calc((100cqw - 3rem) / 3);
+    --gallery-gap: 1.5rem;
+  }
+
+  .previewGrid > :nth-child(n + 13) {
+    display: none;
+  }
+
+  .preview:not([data-overflow-tablet]) .previewAction {
+    position: static;
+    min-height: 0;
+    padding: 1.5rem 0 0;
+    background: none;
+  }
+}
+
+@media (width >= 1024px) {
+  .preview {
+    --gallery-tile: calc((100cqw - 4.5rem) / 4);
+    --gallery-gap: 1.5rem;
+  }
+
+  .preview:not([data-overflow-desktop]) .previewAction {
+    position: static;
+    min-height: 0;
+    padding: 1.5rem 0 0;
+    background: none;
+  }
+}

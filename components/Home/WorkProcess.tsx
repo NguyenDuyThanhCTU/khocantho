@@ -81,15 +81,6 @@ export default function WorkProcess() {
     <section className="py-24 bg-gradient-to-b from-white to-slate-50 relative overflow-hidden">
       {/* --- SHAPES CHÌM ẤN TƯỢNG (Background) --- */}
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-        {/* Layer 1: Họa tiết phác thảo container hoặc kiện hàng chìm */}
-        {/* Lưu ý: Bạn cần thêm file SVG tương ứng vào thư mục public/images/ hoặc thay bằng url ảnh khác */}
-        <div
-          className="absolute top-0 bottom-0 left-[10%] w-[300px] opacity-[0.015] bg-no-repeat bg-top"
-          style={{
-            backgroundImage: "url('/images/cargo-package-outline.svg')",
-          }}
-        />
-
         {/* Layer 2: Vệt màu blur mỏng chạy dọc theo trục timeline tạo hiệu ứng ánh sáng */}
         <div className="absolute left-8 md:left-1/2 -translate-x-1/2 top-0 bottom-0 w-40 bg-brand-orange/5 blur-3xl z-[-1]" />
       </div>

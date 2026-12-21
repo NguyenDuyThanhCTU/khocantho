@@ -1,106 +1,28 @@
 "use client";
 
+import type { RoutePricing } from "@/lib/dashboard";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plane, CheckCircle2, ArrowRight, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 
-const REGIONS = [
-  { id: "popular", label: "Châu Mỹ & Úc" },
-  { id: "asia", label: "Châu Á" },
-  { id: "europe", label: "Châu Âu" },
-];
-
-const PRICING_DATA: Record<string, any[]> = {
-  popular: [
-    {
-      country: "Mỹ (USA)",
-      price: "190.000",
-      time: "5-7 ngày",
-      features: ["Bao thuế FDA", "Bay thẳng", "Giao tận nhà"],
-    },
-    {
-      country: "Úc (AUS)",
-      price: "150.000",
-      time: "6-10 ngày",
-      features: ["Phí siêu tiết kiệm", "Bao thuế", "Giao tận nhà"],
-    },
-    {
-      country: "Canada (CAN)",
-      price: "190.000",
-      time: "5-7 ngày",
-      features: ["Khai báo điện tử", "Bay thẳng", "Giao tận nhà"],
-    },
-  ],
-  asia: [
-    {
-      country: "Đài Loan - Hàn Quốc",
-      price: "120.000",
-      time: "4-6 ngày",
-      features: ["Chuyến bay mỗi ngày", "Thông quan siêu tốc"],
-    },
-    {
-      country: "Nhật Bản (JPN)",
-      price: "160.000",
-      time: "6-8 ngày",
-      features: ["Hàng khó bao thuế", "Giao tận nhà"],
-    },
-    {
-      country: "Trung Quốc (CHN)",
-      price: "190.000",
-      time: "8-10 ngày",
-      features: ["Đường bộ & Hàng không", "Door to Door"],
-    },
-    {
-      country: "Malaysia (MYS)",
-      price: "150.000",
-      time: "4-6 ngày",
-      features: ["Bay thẳng", "Giá sỉ cực tốt"],
-    },
-    {
-      country: "Thái Lan (THA)",
-      price: "170.000",
-      time: "6-8 ngày",
-      features: ["Bay thẳng hàng ngày", "Không giới hạn KG"],
-    },
-  ],
-  europe: [
-    {
-      country: "Anh (UK)",
-      price: "320.000",
-      time: "10-15 ngày",
-      features: ["Bao thuế nhập khẩu", "Xử lý MSDS"],
-    },
-    {
-      country: "Đức (GER)",
-      price: "320.000",
-      time: "10-15 ngày",
-      features: ["Cửa ngõ EU", "Thông quan nhanh"],
-    },
-    {
-      country: "Pháp (FRA)",
-      price: "320.000",
-      time: "10-15 ngày",
-      features: ["Giao tận nhà", "Hỗ trợ chứng từ"],
-    },
-  ],
-};
-
-export default function PricingContainer() {
-  const [activeRegion, setActiveRegion] = useState(REGIONS[0].id);
+export default function PricingContainer({ routes, categories }: { routes: RoutePricing; categories: { slug: string; name: string }[] }) {
+  const regions = categories.filter((category) => routes.some((route) => route.categorySlug === category.slug));
+  const [selectedRegion, setActiveRegion] = useState<string>();
+  const activeRegion = regions.some((region) => region.slug === selectedRegion) ? selectedRegion : regions[0]?.slug;
 
   return (
     <div className="relative z-20 -mt-20">
       {/* Tabs Navigation */}
       <div className="flex justify-center mb-12">
         <div className="inline-flex p-1.5 bg-[#0D2342]/90 backdrop-blur-xl rounded-2xl border border-white/10 shadow-2xl">
-          {REGIONS.map((region) => {
-            const isActive = activeRegion === region.id;
+          {regions.map((region) => {
+            const isActive = activeRegion === region.slug;
             return (
               <button
-                key={region.id}
-                onClick={() => setActiveRegion(region.id)}
+                key={region.slug}
+                onClick={() => setActiveRegion(region.slug)}
                 className={cn(
                   "relative px-6 md:px-10 py-3 rounded-xl text-sm md:text-base font-bold transition-all duration-300",
                   isActive ? "text-white" : "text-slate-400 hover:text-white",
@@ -113,7 +35,7 @@ export default function PricingContainer() {
                     transition={{ type: "spring", stiffness: 400, damping: 30 }}
                   />
                 )}
-                <span className="relative z-10">{region.label}</span>
+                <span className="relative z-10">{region.name}</span>
               </button>
             );
           })}
@@ -131,9 +53,9 @@ export default function PricingContainer() {
             transition={{ duration: 0.3 }}
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
           >
-            {PRICING_DATA[activeRegion].map((item, index) => (
+            {routes.filter((item) => item.categorySlug === activeRegion).map((item, index) => (
               <motion.div
-                key={index}
+                key={item.slug}
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: index * 0.1 }}
@@ -147,20 +69,14 @@ export default function PricingContainer() {
                     <h4 className="text-2xl font-black text-white">
                       {item.country}
                     </h4>
-                    <div className="inline-flex items-center gap-1.5 text-xs text-brand-orange font-bold bg-brand-orange/10 px-3 py-1.5 rounded-full border border-brand-orange/20">
+                    {item.time && <div className="inline-flex items-center gap-1.5 text-xs text-brand-orange font-bold bg-brand-orange/10 px-3 py-1.5 rounded-full border border-brand-orange/20">
                       <Plane className="w-3.5 h-3.5" /> {item.time}
-                    </div>
+                    </div>}
                   </div>
 
                   <div className="relative z-10 flex items-end gap-2 mt-4">
-                    <span className="text-slate-400 text-sm font-medium mb-2">
-                      Chỉ từ
-                    </span>
                     <span className="text-4xl font-black text-brand-orange">
-                      {item.price}
-                    </span>
-                    <span className="text-slate-400 font-medium mb-1">
-                      vnđ/kg
+                      {item.priceNumber ? [item.priceNumber, item.priceUnit].filter(Boolean).join(" ") : "Liên hệ"}
                     </span>
                   </div>
                 </div>

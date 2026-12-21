@@ -1,183 +1,119 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useRef, useState } from "react";
+import { motion } from "framer-motion";
 import {
-  Search,
-  Filter,
   ArrowRight,
   Calendar,
-  User,
   Clock,
 } from "lucide-react";
 import Link from "next/link";
-import { BlogPost } from "@/lib/blogsMockup";
-import { cn } from "@/lib/utils";
+import type { BlogPost } from "@/lib/content-types";
 
-interface BlogListContainerProps {
-  initialPosts: BlogPost[];
-  categories: string[];
-}
+const postsPerPage = 9;
+const pageButtonClass = "min-h-11 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-brand-blue hover:border-brand-orange hover:text-brand-orange disabled:cursor-default disabled:opacity-50 disabled:hover:border-slate-200 disabled:hover:text-brand-blue";
 
-export default function BlogListContainer({
-  initialPosts,
-  categories,
-}: BlogListContainerProps) {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("Tất cả");
+export default function BlogListContainer({ initialPosts }: { initialPosts: BlogPost[] }) {
+  const [page, setPage] = useState(1);
+  const resultsRef = useRef<HTMLDivElement>(null);
 
-  // Logic lọc bài viết
-  const filteredPosts = useMemo(() => {
-    return initialPosts.filter((post) => {
-      const matchesSearch =
-        post.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        post.excerpt.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesCategory =
-        selectedCategory === "Tất cả" || post.category === selectedCategory;
-      return matchesSearch && matchesCategory;
-    });
-  }, [searchTerm, selectedCategory, initialPosts]);
+  const pageCount = Math.ceil(initialPosts.length / postsPerPage);
+  const currentPage = Math.min(page, Math.max(1, pageCount));
+  const offset = (currentPage - 1) * postsPerPage;
+  const visiblePosts = initialPosts.slice(offset, offset + postsPerPage);
+
+  function goToPage(nextPage: number) {
+    setPage(nextPage);
+    resultsRef.current?.scrollIntoView({ block: "start" });
+  }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24 relative z-10">
-      {/* --- THANH CÔNG CỤ (SEARCH & FILTER) --- */}
-      <div className="flex flex-col lg:flex-row gap-6 items-center justify-between mb-16 -mt-8">
-        {/* Search Bar */}
-        <div className="relative w-full lg:max-w-md group">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 group-focus-within:text-brand-orange transition-colors" />
-          <input
-            type="text"
-            placeholder="Tìm kiếm bài viết..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-12 pr-4 py-4 bg-white border border-slate-200 rounded-2xl shadow-xl shadow-slate-200/50 focus:outline-none focus:ring-2 focus:ring-brand-orange/20 focus:border-brand-orange transition-all font-medium"
-          />
-        </div>
-
-        {/* Category Filter */}
-        <div className="flex items-center gap-2 overflow-x-auto w-full lg:w-auto pb-2 lg:pb-0 no-scrollbar">
-          <Filter className="w-5 h-5 text-slate-400 mr-2 shrink-0 hidden md:block" />
-          {["Tất cả", ...categories].map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setSelectedCategory(cat)}
-              className={cn(
-                "px-6 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-all border",
-                selectedCategory === cat
-                  ? "bg-brand-blue text-white border-brand-blue shadow-lg"
-                  : "bg-white text-slate-600 border-slate-200 hover:border-brand-orange hover:text-brand-orange",
-              )}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10 sm:pb-12 relative z-10">
+      <div ref={resultsRef} className="scroll-mt-24">
+        {visiblePosts.length > 0 ? (
+          <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3 xl:gap-6">
+            {visiblePosts.map((post, index) => <BlogCard key={post.id} post={post} lazyImage={index >= 3} />)}
+          </div>
+        ) : (
+          <p className="rounded-2xl border border-slate-200 bg-white px-4 py-8 text-center text-sm text-slate-600">
+            Chưa có bài viết.
+          </p>
+        )}
       </div>
 
-      {/* --- DANH SÁCH BÀI VIẾT (GRID) --- */}
-      <div className="min-h-[400px]">
-        <AnimatePresence mode="popLayout">
-          {filteredPosts.length > 0 ? (
-            <motion.div
-              layout
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10"
-            >
-              {filteredPosts.map((post) => (
-                <BlogCard key={post.id} post={post} />
-              ))}
-            </motion.div>
-          ) : (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="py-20 text-center"
-            >
-              <div className="text-slate-400 mb-4 italic">
-                Không tìm thấy bài viết nào phù hợp...
-              </div>
-              <button
-                onClick={() => {
-                  setSearchTerm("");
-                  setSelectedCategory("Tất cả");
-                }}
-                className="text-brand-orange font-bold hover:underline"
-              >
-                Xóa tất cả bộ lọc
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+      {pageCount > 1 && (
+        <nav aria-label="Phân trang bài viết" className="mt-6 flex flex-wrap items-center justify-center gap-2 sm:gap-4">
+          <button type="button" className={pageButtonClass} disabled={currentPage === 1} onClick={() => goToPage(currentPage - 1)}>
+            Trang trước
+          </button>
+          <p aria-live="polite" className="text-sm font-semibold text-slate-700">Trang {currentPage} / {pageCount}</p>
+          <button type="button" className={pageButtonClass} disabled={currentPage === pageCount} onClick={() => goToPage(currentPage + 1)}>
+            Trang sau
+          </button>
+        </nav>
+      )}
     </div>
   );
 }
 
-// Sub-component: BlogCard với hiệu ứng Hover chuyên nghiệp
-function BlogCard({ post }: { post: BlogPost }) {
+function BlogCard({ post, lazyImage }: { post: BlogPost; lazyImage: boolean }) {
+  const headingId = "bai-viet-" + post.id;
+  const category = (
+    <span className="inline-flex rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-brand-blue ring-1 ring-slate-200">
+      {post.category}
+    </span>
+  );
+
   return (
     <motion.div
       layout
-      initial={{ opacity: 0, scale: 0.9 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.9 }}
-      transition={{ duration: 0.4 }}
-      className="group bg-white rounded-[2.5rem] overflow-hidden border border-slate-100 shadow-xl shadow-slate-200/40 hover:shadow-2xl hover:shadow-brand-blue/10 transition-all duration-500 flex flex-col h-full"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.25 }}
+      className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md focus-within:ring-2 focus-within:ring-brand-blue"
     >
-      {/* Image Container */}
-      <div className="relative h-64 overflow-hidden">
-        <img
-          src={post.coverImage}
-          alt={post.title}
-          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-        />
-        <div className="absolute top-6 left-6">
-          <span className="px-4 py-2 bg-white/90 backdrop-blur-md rounded-full text-[10px] font-black uppercase tracking-widest text-brand-blue shadow-sm">
-            {post.category}
-          </span>
-        </div>
-      </div>
-
-      {/* Content Body */}
-      <div className="p-8 flex flex-col flex-1">
-        <div className="flex items-center gap-4 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-4">
-          <span className="flex items-center gap-1.5">
-            <Calendar className="w-3.5 h-3.5 text-brand-orange" /> {post.date}
-          </span>
-          <span className="flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-brand-orange" /> {post.readTime}
-          </span>
-        </div>
-
-        <h4 className="text-xl font-extrabold text-brand-blue mb-4 group-hover:text-brand-orange transition-colors line-clamp-2 leading-snug">
-          <Link href={`/blogs/${post.slug}`}>{post.title}</Link>
-        </h4>
-
-        <p className="text-slate-500 text-sm leading-relaxed mb-8 line-clamp-3">
-          {post.excerpt}
-        </p>
-
-        {/* Footer Card */}
-        <div className="mt-auto pt-6 border-t border-slate-50 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-slate-100 overflow-hidden ring-2 ring-white">
-              <img
-                src={post.author.avatar}
-                alt={post.author.name}
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <span className="text-xs font-bold text-slate-700">
-              {post.author.name}
-            </span>
+      <Link
+        href={"/bai-viet/" + post.slug}
+        aria-labelledby={headingId}
+        className="flex h-full flex-col focus-visible:outline-none"
+      >
+        {post.coverImage && (
+          <div className="relative aspect-video shrink-0 overflow-hidden bg-slate-100">
+            <img
+              src={post.coverImage}
+              loading={lazyImage ? "lazy" : undefined}
+              decoding="async"
+              alt=""
+              className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105"
+            />
+            <div className="absolute left-3 top-3">{category}</div>
           </div>
-          <Link
-            href={`/blogs/${post.slug}`}
-            className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center text-brand-blue group-hover:bg-brand-orange group-hover:text-white transition-all"
-          >
-            <ArrowRight className="w-5 h-5" />
-          </Link>
+        )}
+
+        <div className="flex flex-1 flex-col gap-2.5 p-4 sm:p-5">
+          {!post.coverImage && <div>{category}</div>}
+          <div className="flex items-start gap-2.5">
+            <h2 id={headingId} className="min-w-0 flex-1 line-clamp-2 text-lg font-extrabold leading-snug text-brand-blue group-hover:text-brand-orange">
+              {post.title}
+            </h2>
+            <ArrowRight aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-slate-500 group-hover:text-brand-orange" />
+          </div>
+          {post.excerpt && <p className="line-clamp-3 text-sm leading-relaxed text-slate-600">{post.excerpt}</p>}
+
+          <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs font-medium text-slate-600">
+            <time dateTime={post.createdAt} className="flex items-center gap-1.5">
+              <Calendar aria-hidden="true" className="h-3.5 w-3.5 text-brand-orange" />
+              {post.date}
+            </time>
+            {post.readTime && (
+              <span className="flex items-center gap-1.5">
+                <Clock aria-hidden="true" className="h-3.5 w-3.5 text-brand-orange" />
+                {post.readTime}
+              </span>
+            )}
+          </div>
         </div>
-      </div>
+      </Link>
     </motion.div>
   );
 }

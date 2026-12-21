@@ -1,5 +1,7 @@
 "use client";
 
+import { useSiteContact } from "@/components/Layout/SiteContactProvider";
+
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -11,85 +13,22 @@ import {
   FileText,
   Globe2,
 } from "lucide-react";
+import type { DashboardFaq } from "@/lib/dashboard";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 
 // 1. DỮ LIỆU FAQ THEO DANH MỤC
-const FAQ_CATEGORIES = [
-  { id: "all", label: "Tất cả câu hỏi", icon: HelpCircle },
-  { id: "general", label: "Dịch vụ chung", icon: Globe2 },
-  { id: "pricing", label: "Cước phí & Thanh toán", icon: Calculator },
-  { id: "packaging", label: "Đóng gói & Hàng hóa", icon: PackageOpen },
-  { id: "customs", label: "Hải quan & Thủ tục", icon: FileText },
-];
+const FAQ_CATEGORIES = [{ id: "all", label: "Tất cả câu hỏi", icon: HelpCircle }];
 
-const FAQS = [
-  {
-    id: 1,
-    category: "general",
-    question: "An Tâm Express có nhận lấy hàng tận nhà không?",
-    answer:
-      "Có. Chúng tôi cung cấp dịch vụ Pick-up (lấy hàng tận nơi) MIỄN PHÍ tại khu vực Cần Thơ, Vĩnh Long, Bến Tre, Tiền Giang và TP.HCM. Bưu tá sẽ mang theo cân và thùng carton đến tận nhà đóng gói cho bạn.",
-  },
-  {
-    id: 2,
-    category: "general",
-    question: "Thời gian gửi hàng đi Mỹ và Úc mất bao lâu?",
-    answer:
-      "Với lợi thế mạng lưới bay thẳng, thời gian gửi hàng đi Mỹ (Hoa Kỳ) dao động từ 5-7 ngày làm việc. Tuyến đi Úc (Australia) mất từ 4-6 ngày làm việc (không tính Thứ 7, Chủ Nhật và ngày lễ).",
-  },
-  {
-    id: 3,
-    category: "pricing",
-    question: "Trọng lượng thể tích (Dimensional Weight) là gì?",
-    answer:
-      "Theo quy định hàng không quốc tế (IATA), cước phí được tính dựa trên số lớn hơn giữa Cân nặng thực tế và Trọng lượng thể tích. Công thức tính thể tích: (Dài x Rộng x Cao) / 5000 (đơn vị cm).",
-  },
-  {
-    id: 4,
-    category: "pricing",
-    question: "Cước phí báo cho tôi đã bao gồm thuế chưa?",
-    answer:
-      "Đối với các tuyến trọng điểm như Mỹ, Úc, Châu Âu, An Tâm Express áp dụng chính sách BAO THUẾ TRỌN GÓI (DDP). Người nhận tại nước ngoài sẽ không phải đóng thêm bất kỳ khoản thuế/phí phát sinh nào.",
-  },
-  {
-    id: 5,
-    category: "packaging",
-    question: "Tôi muốn gửi thực phẩm nhà làm (khô, mắm) có được không?",
-    answer:
-      "Hoàn toàn được. Thực phẩm có mùi như mắm, khô sẽ được nhân viên đóng vào hũ nhựa seal nhôm, quấn xốp màng co và hút chân không 3 lớp. Đảm bảo an toàn 100% không rò rỉ mùi và vượt qua máy soi chiếu hải quan.",
-  },
-  {
-    id: 6,
-    category: "packaging",
-    question: "Gửi nệm Kymdan đi nước ngoài làm sao để tiết kiệm cước?",
-    answer:
-      "Nệm cao su Kymdan rất nặng và cồng kềnh. Tại kho An Tâm, chúng tôi có máy ép chân không công nghiệp chuyên dụng giúp ép xẹp nệm và cuộn tròn lại, có thể giảm đến 40% chi phí thể tích so với đóng gói thông thường.",
-  },
-  {
-    id: 7,
-    category: "customs",
-    question: "Giấy phép FDA là gì? Tôi có phải tự làm không?",
-    answer:
-      "FDA là giấy chứng nhận bắt buộc của Cục Quản lý Thực phẩm & Dược phẩm Hoa Kỳ. Bạn KHÔNG cần phải tự làm. An Tâm Express sẽ hỗ trợ đăng ký mã FDA hoàn toàn miễn phí cho lô hàng của bạn.",
-  },
-  {
-    id: 8,
-    category: "customs",
-    question: "Hàng mỹ phẩm (kem dưỡng, serum) cần thủ tục gì?",
-    answer:
-      "Mỹ phẩm khi vận chuyển hàng không bắt buộc phải có giấy MSDS (Bảng chỉ dẫn an toàn hóa chất). Nếu bạn không có, bộ phận chứng từ của chúng tôi sẽ hỗ trợ khai báo và làm giấy MSDS hợp lệ để lô hàng được cất cánh.",
-  },
-];
-
-export default function FAQContainer() {
+export default function FAQContainer({ faqs }: { faqs: DashboardFaq[] }) {
+  const contact = useSiteContact();
   const [activeCategory, setActiveCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [openId, setOpenId] = useState<number | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
 
   // Lọc FAQ dựa trên Category và Search
   const filteredFAQs = useMemo(() => {
-    return FAQS.filter((faq) => {
+    return faqs.filter((faq) => {
       const matchCategory =
         activeCategory === "all" || faq.category === activeCategory;
       const matchSearch =
@@ -97,7 +36,10 @@ export default function FAQContainer() {
         faq.answer.toLowerCase().includes(searchQuery.toLowerCase());
       return matchCategory && matchSearch;
     });
-  }, [activeCategory, searchQuery]);
+  }, [faqs, activeCategory, searchQuery]);
+  const otherCategories = Array.from(new Set(faqs.map((faq) => faq.category).filter((category): category is string => Boolean(category))))
+    .filter((category) => !FAQ_CATEGORIES.some((item) => item.id === category))
+    .map((category) => ({ id: category, label: category, icon: HelpCircle }));
 
   return (
     <div className="relative z-20 -mt-20 max-w-5xl mx-auto">
@@ -124,7 +66,7 @@ export default function FAQContainer() {
 
       {/* --- CATEGORY TABS --- */}
       <div className="flex flex-wrap items-center justify-center gap-3 mb-12">
-        {FAQ_CATEGORIES.map((cat) => {
+        {[...FAQ_CATEGORIES, ...otherCategories].map((cat) => {
           const isActive = activeCategory === cat.id;
           return (
             <button
@@ -261,7 +203,7 @@ export default function FAQContainer() {
         </h3>
         <p className="text-slate-300 mb-8 max-w-xl mx-auto relative z-10">
           Nếu bạn không tìm thấy câu trả lời mình cần, đừng ngần ngại liên hệ
-          với bộ phận chăm sóc khách hàng. Chúng tôi luôn túc trực 24/7.
+          với bộ phận chăm sóc khách hàng.
         </p>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 relative z-10">
@@ -272,10 +214,10 @@ export default function FAQContainer() {
             Gửi yêu cầu hỗ trợ
           </Link>
           <a
-            href="tel:0777697056"
+            href={contact.tel}
             className="w-full sm:w-auto bg-white/10 hover:bg-white/20 text-white border border-white/20 px-8 py-4 rounded-xl font-bold transition-all backdrop-blur-md"
           >
-            Gọi Hotline: 0777 697 056
+            Gọi Hotline {contact.phone}
           </a>
         </div>
       </motion.div>
