@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import Script from "next/script";
 import React, { useEffect, useState, useMemo } from "react";
 import { ChevronDown, Search } from "lucide-react";
@@ -192,10 +193,10 @@ const GoogleTranslate = () => {
           className="flex items-center gap-2 bg-white border border-gray-200 rounded-full px-3 py-1.5 shadow-sm hover:bg-gray-50 transition-all"
         >
           <div className="relative w-6 h-4 overflow-hidden rounded-sm border border-gray-100">
-            <img
+            <Image
               src={`https://flagcdn.com/w40/${selectedLang.flag}.png`}
               alt={selectedLang.label}
-              className="object-cover w-full h-full"
+              fill sizes="24px" unoptimized className="object-cover"
             />
           </div>
           <span className="text-sm font-medium text-gray-700 hidden sm:block">
@@ -234,10 +235,10 @@ const GoogleTranslate = () => {
                     }`}
                   >
                     <div className="relative w-6 h-4 overflow-hidden rounded-sm border border-gray-200 shadow-sm shrink-0">
-                      <img
+                      <Image
                         src={`https://flagcdn.com/w40/${lang.flag}.png`}
                         alt={lang.label}
-                        className="object-cover w-full h-full"
+                        fill sizes="24px" unoptimized className="object-cover"
                         loading="lazy"
                       />
                     </div>

@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { pageMetadata, pageSummary } from "@/lib/page-metadata";
 import CoreServices from "@/components/Home/CoreServices";
 import GallerySection from "@/components/Home/GallerySection";
+import HomeMotion from "@/components/Home/HomeMotion";
 import HeroSection from "@/components/Home/HeroSection";
 import NewsInsights from "@/components/Home/NewsInsights";
 import PopularRoutes from "@/components/Home/PopularRoutes";
@@ -32,7 +33,7 @@ export default async function Home() {
     getStorePartners(), getServiceCategories(), getSiteSeo(),
   ]);
   return (
-    <>
+    <HomeMotion>
       <HeroSection description={seo.description} routes={routes} />
       {routes.length > 0 && <PopularRoutes routes={routes} />}
       {routes.length > 0 && <PricingTable routes={routes} categories={categories} />}
@@ -43,7 +44,6 @@ export default async function Home() {
       <GallerySection gallery={gallery} preview />
       <Testimonials reviews={[]} quotes={[]} partners={partners} legacy />
       {posts.length > 0 && <NewsInsights posts={posts} />}
-
-    </>
+    </HomeMotion>
   );
 }

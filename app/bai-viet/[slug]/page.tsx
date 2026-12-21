@@ -1,3 +1,4 @@
+import CmsImage from "@/components/ui/CmsImage";
 import { Metadata } from "next";
 import { missingPageMetadata, pageMetadata, pageSummary } from "@/lib/page-metadata";
 import { notFound } from "next/navigation";
@@ -71,7 +72,7 @@ export default async function BlogPostPage({ params }: Props) {
                   className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-brand-blue transition-colors hover:border-brand-orange hover:bg-white"
                 >
                   {post.coverImage && (
-                    <img src={post.coverImage} alt="" loading="lazy" className="h-14 w-20 shrink-0 rounded-md object-cover md:w-16 lg:w-20" />
+                    <CmsImage src={post.coverImage} alt="" width={80} height={56} sizes="(min-width: 1024px) 80px, (min-width: 768px) 64px, 80px" className="h-14 w-20 shrink-0 rounded-md object-cover md:w-16 lg:w-20" />
                   )}
                   <span className="min-w-0 flex-1 line-clamp-3 text-sm font-bold leading-snug">{post.title}</span>
                   <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-slate-500" />

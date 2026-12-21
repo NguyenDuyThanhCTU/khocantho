@@ -53,10 +53,17 @@ export default async function ServiceDetailPage({ params }: Props) {
         breadcrumbClassName="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-2.5"
       />
       {/* Khối 1: Hero Banner (Client Component) */}
-      <ServiceHero route={route} />
+      <ServiceHero route={{
+        coverImage: route.coverImage,
+        title: route.title,
+        excerpt: route.excerpt,
+        features: route.features,
+        estimatedTime: route.estimatedTime,
+        basePrice: route.basePrice,
+      }} />
 
-      {/* Khối 2: Chi tiết nội dung, Quy định, FAQs (Client Component) */}
-      <ServiceDetails route={route} usRates={usRates} />
+      {/* Khối 2: Chi tiết nội dung, quy định và câu hỏi thường gặp */}
+      <ServiceDetails route={route} usRates={usRates} phone={contact.phone} tel={contact.tel} />
     </div>
   );
 }

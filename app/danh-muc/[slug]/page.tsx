@@ -1,3 +1,4 @@
+import CmsImage from "@/components/ui/CmsImage";
 import type { Metadata } from "next";
 import { missingPageMetadata, pageMetadata, pageSummary } from "@/lib/page-metadata";
 import Link from "next/link";
@@ -38,7 +39,11 @@ export default async function ServiceCategoryPage({ params }: Props) {
             {routes.map((route) => (
               <li key={route.slug} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <Link href={`/dich-vu/${route.slug}`} className="block h-full hover:text-brand-orange">
-                  {route.image && <img className="aspect-[3/2] w-full object-cover" src={route.image} alt="" loading="lazy" />}
+                  {route.image && (
+                  <div className="relative aspect-[3/2]">
+                    <CmsImage src={route.image} alt="" fill sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+                  </div>
+                )}
                   <div className="p-6">
                     <h2 className="text-xl font-bold">Gửi hàng đi {route.country}</h2>
                     {route.description && <p className="mt-2 text-sm leading-relaxed text-slate-600">{route.description}</p>}

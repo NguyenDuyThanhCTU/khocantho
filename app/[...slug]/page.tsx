@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { missingPageMetadata, pageMetadata, pageSummary } from "@/lib/page-metadata";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getPageBySlug, getPostBySlug } from "@/lib/dashboard";
+import { isRetiredPage } from "@/lib/retired-pages";
 import { homeBreadcrumb } from "@/lib/structured-data";
 import DetailStructuredData from "@/components/Layout/DetailStructuredData";
 import ContentToc, { buildContentToc } from "@/components/Layout/ContentToc";
@@ -13,6 +14,7 @@ function contentPath(slug: string) {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  if (isRetiredPage(contentPath(params.slug.join("/")))) return missingPageMetadata("Không tìm thấy trang");
   const page = await getPageBySlug(params.slug.join("/"));
   if (!page) return missingPageMetadata("Không tìm thấy trang");
 
@@ -24,6 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ContentPage({ params }: Props) {
+  if (isRetiredPage(contentPath(params.slug.join("/")))) notFound();
   const page = await getPageBySlug(params.slug.join("/"));
   if (page) {
     const { html, headings } = buildContentToc(page.content);

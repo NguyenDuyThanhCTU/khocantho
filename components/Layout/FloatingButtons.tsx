@@ -1,9 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { useSiteContact } from "@/components/Layout/SiteContactProvider";
 import { useState, useEffect } from "react";
 import { ArrowUp, Phone } from "lucide-react"; // Thay Menu bằng Phone cho nút trái hợp lý hơn, hoặc giữ Menu tùy bạn
-import Image from "next/image";
 import Link from "next/link";
 import QuotePopup from "../ui/QuotePopup";
 
@@ -96,8 +96,11 @@ export default function FloatingButtons() {
               </span>
 
               <div className="relative w-8 h-8">
-                <img
+                <Image
                   src={item.image}
+                  fill
+                  sizes="32px"
+                  unoptimized
                   alt={item.name}
                   className="object-contain"
                 />

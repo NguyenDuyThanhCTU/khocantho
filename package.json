@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node --max-http-header-size=4194304 ./node_modules/next/dist/bin/next build",
     "start": "next start",
     "lint": "next lint"
   },
@@ -13,11 +13,12 @@
     "clsx": "^2.1.1",
     "framer-motion": "^11.18.2",
     "lucide-react": "^0.468.0",
-    "next": "13.5.4",
+    "next": "13.5.11",
     "papaparse": "^5.5.2",
     "react": "^18",
     "react-dom": "^18",
     "sanitize-html": "^2.17.5",
+    "sharp": "0.35.6",
     "tailwind-merge": "^2.6.2"
   },
   "devDependencies": {
@@ -28,8 +29,8 @@
     "@types/sanitize-html": "^2.16.2",
     "autoprefixer": "^10",
     "eslint": "^8",
-    "eslint-config-next": "13.5.4",
-    "postcss": "^8",
+    "eslint-config-next": "13.5.11",
+    "postcss": "^8.5.23",
     "tailwindcss": "^3",
     "typescript": "^5"
   }

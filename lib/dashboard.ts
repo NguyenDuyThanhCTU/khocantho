@@ -1,7 +1,8 @@
 import { cache } from "react";
 import sanitizeHtml from "sanitize-html";
 import type { BlogPost, ServiceRoute } from "./content-types";
-import { DASHBOARD_CACHE_TAG, DASHBOARD_REVALIDATE_SECONDS } from "./dashboard-cache";
+import { isRetiredPage } from "./retired-pages";
+import { dashboardFetchTags, DASHBOARD_REVALIDATE_SECONDS } from "./dashboard-cache";
 
 export const SITE_URL = "https://khocantho.klatexpress.com";
 
@@ -52,7 +53,7 @@ async function read<T>(path: string, extraHeaders?: Record<string, string>): Pro
   try {
     const response = await fetch(new URL(`/api/public/${path}`, config.origin), {
       headers: { ...config.headers, ...extraHeaders },
-      next: { revalidate: DASHBOARD_REVALIDATE_SECONDS, tags: [DASHBOARD_CACHE_TAG] },
+      next: { revalidate: DASHBOARD_REVALIDATE_SECONDS, tags: dashboardFetchTags(path) },
       signal: AbortSignal.timeout(5000),
       redirect: "error",
     });
@@ -293,17 +294,12 @@ export const getPostBySlug = cache(async (slug: string) => {
   return post && !post.recruitment ? blogPost(post) : undefined;
 });
 
-export type DashboardFaq = {
+type DashboardFaq = {
   id: string;
   category: string | null;
   question: string;
   answer: string;
 };
-
-export async function getFaqs() {
-  const faqs = (await read<DashboardFaq[]>("faqs"))?.data ?? [];
-  return faqs.filter((faq) => !faq.category?.startsWith("gui-hang-di-"));
-}
 
 export type ContentPage = {
   id: string;
@@ -326,9 +322,10 @@ export async function getPageContent(slug: string) {
   return (await getPageBySlug(slug))?.content ?? "";
 }
 
-const getPagesByPurpose = cache(async (purpose: ContentPage["purpose"]) =>
-  (await read<ContentPage[]>(`pages/by-purpose/${purpose}?locale=vi`))?.data ?? [],
-);
+const getPagesByPurpose = cache(async (purpose: ContentPage["purpose"]) => {
+  const pages = (await read<ContentPage[]>(`pages/by-purpose/${purpose}?locale=vi`))?.data ?? [];
+  return pages.filter((page) => !isRetiredPage("/" + page.slug));
+});
 
 export const getPublishedPages = cache(async () => (await Promise.all([
   getPagesByPurpose("GENERAL"),

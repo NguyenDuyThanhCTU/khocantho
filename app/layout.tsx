@@ -68,7 +68,7 @@ export default async function RootLayout({
             categories={categories.filter((category) => category.itemCount > 0).map(({ slug, name }) => ({ slug, name }))}
           />
           <main className="flex-grow pt-20">{children}</main>
-          <Locations branches={branches} />
+          <Locations branches={branches} tel={contact.tel} />
           <FinalCTA />
           <FloatingButtons />
           <Footer contact={contact} branches={branches} policies={policies} routes={routes.filter((route) => route.isFeatured || route.categorySlug === "pho-bien-nhat").slice(0, 5).map(({ slug, title }) => ({ slug, title }))} />

@@ -1,7 +1,7 @@
 "use client";
 
+import CmsImage from "@/components/ui/CmsImage";
 import { useRef, useState } from "react";
-import { motion } from "framer-motion";
 import {
   ArrowRight,
   Calendar,
@@ -65,12 +65,8 @@ function BlogCard({ post, lazyImage }: { post: BlogPost; lazyImage: boolean }) {
   );
 
   return (
-    <motion.div
-      layout
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.25 }}
-      className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md focus-within:ring-2 focus-within:ring-brand-blue"
+    <div
+      className="group overflow-hidden rounded-2xl motion-safe:animate-[fade-in_250ms_ease-out] border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md focus-within:ring-2 focus-within:ring-brand-blue"
     >
       <Link
         href={"/bai-viet/" + post.slug}
@@ -79,10 +75,11 @@ function BlogCard({ post, lazyImage }: { post: BlogPost; lazyImage: boolean }) {
       >
         {post.coverImage && (
           <div className="relative aspect-video shrink-0 overflow-hidden bg-slate-100">
-            <img
+            <CmsImage
               src={post.coverImage}
-              loading={lazyImage ? "lazy" : undefined}
-              decoding="async"
+              fill
+              sizes="(min-width: 1280px) 400px, (min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+              loading={lazyImage ? "lazy" : "eager"}
               alt=""
               className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105"
             />
@@ -114,6 +111,6 @@ function BlogCard({ post, lazyImage }: { post: BlogPost; lazyImage: boolean }) {
           </div>
         </div>
       </Link>
-    </motion.div>
+    </div>
   );
 }

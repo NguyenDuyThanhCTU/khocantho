@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect, type ChangeEvent } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import {
   Calculator,
   ArrowRight,
@@ -11,9 +11,8 @@ import {
   Globe,
   ChevronDown,
 } from "lucide-react";
-import Papa from "papaparse";
 import Link from "next/link";
-import { calculateShippingEstimate, SHIPPING_CALCULATOR_CSV_URL, type ShippingRateRow } from "@/lib/shipping-estimate";
+import { calculateShippingEstimate, type ShippingRateRow } from "@/lib/shipping-estimate";
 
 export default function ShippingCalculator() {
   const [pricingData, setPricingData] = useState<Record<string, ShippingRateRow>>({});
@@ -26,30 +25,27 @@ export default function ShippingCalculator() {
   const [result, setResult] = useState<ReturnType<typeof calculateShippingEstimate> | null>(null);
 
   useEffect(() => {
-    let active = true;
-    Papa.parse<ShippingRateRow>(SHIPPING_CALCULATOR_CSV_URL, {
-      download: true,
-      header: true,
-      skipEmptyLines: true,
-      complete: (results) => {
-        if (!active) return;
-        const parsedData: Record<string, ShippingRateRow> = Object.create(null);
-        for (const row of results.data) {
-          if (row.id) parsedData[row.id] = row;
-        }
-        setPricingData(parsedData);
-        if (Object.keys(parsedData).length > 0) {
-          setSelectedCountry(Object.keys(parsedData)[0]);
-        }
-        setIsLoadingData(false);
-      },
-      error: (error) => {
-        if (!active) return;
-        console.error("Lỗi khi tải dữ liệu:", error);
-        setIsLoadingData(false);
-      },
-    });
-    return () => { active = false; };
+    const controller = new AbortController();
+    async function loadRates() {
+      try {
+        const response = await fetch("/api/shipping-rates", { signal: controller.signal });
+        if (!response.ok) throw new Error("Không tải được bảng cước");
+        const { rates }: { rates: ShippingRateRow[] } = await response.json();
+        if (controller.signal.aborted) return;
+
+        const pricing: Record<string, ShippingRateRow> = Object.create(null);
+        for (const rate of rates) if (rate.id) pricing[rate.id] = rate;
+        setPricingData(pricing);
+        setSelectedCountry(Object.keys(pricing)[0] || "");
+      } catch (error) {
+        if (!controller.signal.aborted) console.error("Lỗi khi tải dữ liệu:", error);
+      } finally {
+        if (!controller.signal.aborted) setIsLoadingData(false);
+      }
+    }
+
+    void loadRates();
+    return () => controller.abort();
   }, []);
 
   const currentConfig = pricingData[selectedCountry];
@@ -253,7 +249,7 @@ export default function ShippingCalculator() {
                   <div className="relative">
                     <AnimatePresence mode="wait">
                       {!result ? (
-                        <motion.div
+                        <m.div
                           key="empty"
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
@@ -266,9 +262,9 @@ export default function ShippingCalculator() {
                           <p className="text-slate-500 font-medium">
                             Nhập thông tin bên trái để xem kết quả
                           </p>
-                        </motion.div>
+                        </m.div>
                       ) : (
-                        <motion.div
+                        <m.div
                           key="result"
                           initial={{ opacity: 0, x: 20 }}
                           animate={{ opacity: 1, x: 0 }}
@@ -422,7 +418,7 @@ export default function ShippingCalculator() {
                               </li>
                             </ul>
                           </div>
-                        </motion.div>
+                        </m.div>
                       )}
                     </AnimatePresence>
                   </div>

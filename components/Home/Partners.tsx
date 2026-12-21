@@ -1,3 +1,4 @@
+import CmsImage from "@/components/ui/CmsImage";
 import type { StorePartner } from "@/lib/dashboard";
 
 export default function Partners({ partners }: { partners: StorePartner[] }) {
@@ -15,7 +16,7 @@ export default function Partners({ partners }: { partners: StorePartner[] }) {
             <ul key={String(duplicate)} aria-hidden={duplicate || undefined} className="marquee-group flex shrink-0 items-center gap-12 px-6 md:gap-20 md:px-10">
               {partners.map(({ name, websiteUrl, logoUrl }) => {
                 const label = logoUrl
-                  ? <img src={logoUrl} alt={name} width={156} height={52} loading="lazy" className="h-12 w-32 object-contain md:w-40" />
+                  ? <CmsImage src={logoUrl} alt={name} width={156} height={52} sizes="(min-width: 768px) 160px, 128px" className="h-12 w-32 object-contain md:w-40" />
                   : <span className="text-xl font-black tracking-tight">{name}</span>;
                 return (
                   <li key={name} className="shrink-0 opacity-50 grayscale transition hover:opacity-100 hover:grayscale-0 focus-within:opacity-100 focus-within:grayscale-0">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { m, useScroll, useTransform } from "framer-motion";
 import {
   PhoneCall,
   PackagePlus,
@@ -88,15 +88,15 @@ export default function WorkProcess() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* --- HEADER SECTION --- */}
         <div className="text-center max-w-3xl mx-auto mb-20">
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-brand-orange/10 text-brand-orange font-bold text-sm uppercase tracking-wider mb-6"
           >
             <CheckCircle2 className="w-4 h-4" /> Đơn giản & Minh bạch
-          </motion.div>
-          <motion.h3
+          </m.div>
+          <m.h3
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -104,8 +104,8 @@ export default function WorkProcess() {
             className="text-4xl md:text-5xl font-extrabold text-brand-blue leading-tight mb-6"
           >
             Quy trình gửi hàng chuẩn hóa
-          </motion.h3>
-          <motion.p
+          </m.h3>
+          <m.p
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -115,7 +115,7 @@ export default function WorkProcess() {
             Chỉ với 5 bước đơn giản, mọi khoảng cách địa lý đều được xóa nhòa.
             Trải nghiệm dịch vụ logistics trọn gói, chuyên nghiệp từ khâu chạm
             đầu tiên.
-          </motion.p>
+          </m.p>
         </div>
 
         {/* --- TIMELINE CONTAINER --- */}
@@ -124,7 +124,7 @@ export default function WorkProcess() {
           <div className="absolute left-8 md:left-1/2 top-0 bottom-0 w-1 bg-slate-200 -translate-x-1/2 rounded-full" />
 
           {/* Đường line động (Màu Cam, chạy trượt xuống theo độ cuộn chuột) */}
-          <motion.div
+          <m.div
             style={{ height: lineHeight }}
             className="absolute left-8 md:left-1/2 top-0 w-1 bg-gradient-to-b from-brand-orange via-orange-500 to-yellow-500 -translate-x-1/2 rounded-full shadow-[0_0_15px_rgba(249,115,22,0.5)] origin-top z-0"
           />
@@ -143,7 +143,7 @@ export default function WorkProcess() {
                   )}
                 >
                   {/* Cột Nội dung (Card) */}
-                  <motion.div
+                  <m.div
                     initial={{ opacity: 0, x: isEven ? -50 : 50 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true, margin: "-100px" }}
@@ -170,11 +170,11 @@ export default function WorkProcess() {
                         {step.description}
                       </p>
                     </div>
-                  </motion.div>
+                  </m.div>
 
                   {/* Trạm kết nối (Node Center) */}
                   <div className="absolute left-8 md:left-1/2 -translate-x-1/2 flex items-center justify-center">
-                    <motion.div
+                    <m.div
                       initial={{ scale: 0 }}
                       whileInView={{ scale: 1 }}
                       viewport={{ once: true, margin: "-100px" }}
@@ -199,7 +199,7 @@ export default function WorkProcess() {
                       </div>
 
                       {/* Vòng pulse nháy sáng viền ngoài (Hiệu ứng tỏa nhiệt/nhịp tim) */}
-                      <motion.div
+                      <m.div
                         className="absolute inset-[-8px] rounded-full border-2 border-brand-orange/30 z-[-1]"
                         animate={{ scale: [1, 1.2, 1], opacity: [0.5, 0, 0.5] }}
                         transition={{
@@ -208,7 +208,7 @@ export default function WorkProcess() {
                           ease: "easeInOut",
                         }}
                       />
-                    </motion.div>
+                    </m.div>
                   </div>
 
                   {/* Cột Spacer (Dùng để đẩy Card sang một bên trên Desktop để tạo layout so le) */}

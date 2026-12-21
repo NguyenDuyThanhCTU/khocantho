@@ -4,7 +4,6 @@ import { useSiteContact } from "@/components/Layout/SiteContactProvider";
 
 import type { RoutePricing } from "@/lib/dashboard";
 import { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import {
   Phone,
   MessageCircle,
@@ -242,34 +241,27 @@ export default function ContactFormBlock({ routes, destination, shippingPackage,
             </div>
 
             {/* Thông báo trạng thái (Success / Error) */}
-            <AnimatePresence>
-              {submitStatus === "success" && (
-                <motion.div
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  className="p-4 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-xl flex items-center gap-3 font-medium"
-                >
-                  <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
-                  Gửi yêu cầu thành công! Chúng tôi sẽ liên hệ với bạn ngay.
-                </motion.div>
-              )}
-              {submitStatus === "error" && (
-                <motion.div
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  className="p-4 bg-red-50 text-red-700 border border-red-200 rounded-xl flex items-center gap-3 font-medium"
-                >
-                  <AlertCircle className="w-5 h-5 text-red-500 shrink-0" />
-                  Có lỗi xảy ra. Vui lòng thử lại hoặc gọi Hotline!
-                </motion.div>
-              )}
-            </AnimatePresence>
 
-            <motion.button
-              whileHover={{ scale: 1.01 }}
-              whileTap={{ scale: 0.98 }}
+            {submitStatus === "success" && (
+              <div
+                role="status"
+                className="motion-safe:animate-[fade-in_200ms_ease-out] p-4 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-xl flex items-center gap-3 font-medium"
+              >
+                <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
+                Gửi yêu cầu thành công! Chúng tôi sẽ liên hệ với bạn ngay.
+              </div>
+            )}
+            {submitStatus === "error" && (
+              <div
+                role="alert"
+                className="motion-safe:animate-[fade-in_200ms_ease-out] p-4 bg-red-50 text-red-700 border border-red-200 rounded-xl flex items-center gap-3 font-medium"
+              >
+                <AlertCircle className="w-5 h-5 text-red-500 shrink-0" />
+                Có lỗi xảy ra. Vui lòng thử lại hoặc gọi Hotline!
+              </div>
+            )}
+
+            <button
               disabled={isSubmitting}
               type="submit"
               className="w-full py-4 bg-brand-orange hover:bg-orange-600 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-xl font-bold text-lg flex items-center justify-center gap-3 transition-colors shadow-lg shadow-brand-orange/30 group"
@@ -284,7 +276,7 @@ export default function ContactFormBlock({ routes, destination, shippingPackage,
                   <Send className="w-5 h-5 transform group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
                 </>
               )}
-            </motion.button>
+            </button>
           </form>
         </div>
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import CmsImage from "@/components/ui/CmsImage";
 import {
   ArrowLeft,
   Clock,
@@ -12,22 +12,20 @@ import type { ServiceRoute } from "@/lib/content-types";
 import QuotePopup from "../ui/QuotePopup";
 import { useState } from "react";
 
-export default function ServiceHero({ route }: { route: ServiceRoute }) {
+export default function ServiceHero({ route }: { route: Pick<ServiceRoute, "coverImage" | "title" | "excerpt" | "features" | "estimatedTime" | "basePrice"> }) {
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   return (
     <>
       <section className="relative overflow-hidden bg-[#0A192F] py-6 sm:py-8 lg:py-9">
         {/* Background Image with Overlay */}
         <div className="absolute inset-0 z-0">
-          {route.coverImage && <img src={route.coverImage} alt="" className="h-full w-full object-cover opacity-20" />}
+          {route.coverImage && <CmsImage src={route.coverImage} alt="" fill sizes="100vw" className="object-cover opacity-20" />}
           <div className="absolute inset-0 bg-gradient-to-t from-[#0A192F] via-[#0A192F]/80 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-r from-[#0A192F] via-[#0A192F]/50 to-transparent" />
         </div>
 
         <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
+          <div
             className="mb-3"
           >
             <Link
@@ -36,15 +34,11 @@ export default function ServiceHero({ route }: { route: ServiceRoute }) {
             >
               <ArrowLeft className="w-4 h-4" /> Bảng giá
             </Link>
-          </motion.div>
+          </div>
 
           <div className="grid items-start gap-5 lg:gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,30%)]">
             {/* Cột trái: Thông tin chính */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-            >
+            <div>
               <h1 className="mb-3 break-words text-3xl font-black leading-tight text-white sm:text-4xl lg:text-5xl">
                 {route.title}
               </h1>
@@ -64,13 +58,10 @@ export default function ServiceHero({ route }: { route: ServiceRoute }) {
                   </span>
                 ))}
               </div>
-            </motion.div>
+            </div>
 
             {/* Cột phải: Box Báo Giá Nhanh */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
+            <div
               className="relative min-w-0 overflow-hidden rounded-2xl border border-white/20 bg-white/10 p-4 shadow-lg backdrop-blur-xl sm:p-5"
             >
               <div className="absolute top-0 right-0 w-32 h-32 bg-brand-orange/20 rounded-bl-full blur-2xl" />
@@ -104,7 +95,7 @@ export default function ServiceHero({ route }: { route: ServiceRoute }) {
               >
                 Nhận tư vấn lô hàng này
               </button>
-            </motion.div>
+            </div>
           </div>
         </div>
       </section>

@@ -2,7 +2,7 @@
 
 import type { RoutePricing } from "@/lib/dashboard";
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import {
   Map,
   Clock,
@@ -38,16 +38,16 @@ export default function PopularRoutes({ routes }: { routes: RoutePricing }) {
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           {/* Section Header - Text tối màu dễ đọc */}
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <motion.div
+            <m.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-white text-brand-orange font-bold text-sm uppercase tracking-wider mb-6 border border-slate-200 shadow-sm"
             >
               <TrendingUp className="w-4 h-4" /> Tuyến bay trọng điểm
-            </motion.div>
+            </m.div>
 
-            <motion.h3
+            <m.h3
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -55,9 +55,9 @@ export default function PopularRoutes({ routes }: { routes: RoutePricing }) {
               className="text-4xl md:text-5xl font-extrabold text-brand-blue leading-tight mb-6"
             >
               Mạng lưới kết nối toàn cầu
-            </motion.h3>
+            </m.h3>
 
-            <motion.p
+            <m.p
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -65,7 +65,7 @@ export default function PopularRoutes({ routes }: { routes: RoutePricing }) {
               className="text-lg text-slate-600"
             >
               Chọn điểm đến để xem thông tin tuyến và chuẩn bị kiện hàng trước khi gửi.
-            </motion.p>
+            </m.p>
           </div>
 
           {/* EXPANDING CARDS LAYOUT */}
@@ -74,7 +74,7 @@ export default function PopularRoutes({ routes }: { routes: RoutePricing }) {
               const isActive = activeId === route.slug;
 
               return (
-                <motion.div
+                <m.div
                   key={route.slug}
                   layout
                   onMouseEnter={() => setActiveId(route.slug)}
@@ -139,7 +139,7 @@ export default function PopularRoutes({ routes }: { routes: RoutePricing }) {
 
                       <AnimatePresence>
                         {isActive && (
-                          <motion.div
+                          <m.div
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: 10 }}
@@ -183,12 +183,12 @@ export default function PopularRoutes({ routes }: { routes: RoutePricing }) {
                               Nhận báo giá tuyến này
                               <PlaneTakeoff className="w-5 h-5 transform group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1 transition-transform" />
                             </button>
-                          </motion.div>
+                          </m.div>
                         )}
                       </AnimatePresence>
                     </div>
                   </div>
-                </motion.div>
+                </m.div>
               );
             })}
           </div>

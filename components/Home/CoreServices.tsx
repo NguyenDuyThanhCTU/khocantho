@@ -1,6 +1,3 @@
-"use client";
-
-import { motion, Variants } from "framer-motion";
 import Link from "next/link";
 import {
   Truck,
@@ -80,23 +77,6 @@ type Category = { slug: string; name: string; description: string | null; itemCo
 
 export default function CoreServices({ categories }: { categories: Category[] }) {
   const available = categories.filter((category) => category.itemCount > 0);
-  const containerVariants: Variants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.1 },
-    },
-  };
-
-  const itemVariants: Variants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.6, ease: "easeOut" },
-    },
-  };
-
   return (
     // Nền trắng tinh tế, điểm xuyết các vệt màu rất nhẹ để không nhàm chán
     <section className="py-24 bg-white relative overflow-hidden">
@@ -121,17 +101,12 @@ export default function CoreServices({ categories }: { categories: Category[] })
         </div>
 
         {/* Feature Grid */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
+        <div
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8"
         >
           {SERVICES.map((service) => (
-            <motion.div
+            <div
               key={service.id}
-              variants={itemVariants}
               className="group relative bg-white p-8 rounded-3xl border border-slate-100 shadow-sm transition-all duration-500 hover:shadow-2xl hover:shadow-slate-200/50 overflow-hidden"
             >
               {/* Animated Top Border Line (Chạy ngang khi hover) */}
@@ -174,9 +149,9 @@ export default function CoreServices({ categories }: { categories: Category[] })
                   Tìm hiểu thêm <ArrowRight className="w-4 h-4" />
                 </div>
               </div>
-            </motion.div>
+            </div>
           ))}
-        </motion.div>
+        </div>
 
         {available.length > 0 && (
           <div id="danh-muc-dich-vu" className="mt-16 scroll-mt-28">

@@ -1,5 +1,6 @@
 "use client";
 
+import CmsImage from "@/components/ui/CmsImage";
 import Link from "next/link";
 import { ArrowRight, Image as ImageIcon, Layers, MessageCircle } from "lucide-react";
 import { useState } from "react";
@@ -58,7 +59,7 @@ export default function GallerySection({ gallery, preview = false }: { gallery: 
               <div className={cn("grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 lg:grid-cols-4", preview && styles.previewGrid)}>
                 {images.map((image) => (
                   <figure key={image.id} className="group relative aspect-square overflow-hidden rounded-2xl bg-slate-200">
-                    <img src={image.src} alt={image.title} loading="lazy" className="h-full w-full object-cover object-bottom" />
+                    <CmsImage src={image.src} alt={image.title} fill sizes="(min-width: 1280px) 320px, (min-width: 1024px) 25vw, 50vw" className="object-cover object-bottom" />
                     <figcaption className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/80 via-black/20 to-transparent p-4 opacity-0 transition-opacity group-hover:opacity-100">
                       <span className="font-bold text-white md:text-lg">{image.title}</span>
                       {image.desc && <span className="text-sm text-slate-200">{image.desc}</span>}

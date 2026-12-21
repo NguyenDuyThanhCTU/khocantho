@@ -1,4 +1,5 @@
 'use client'
+import CmsImage from "@/components/ui/CmsImage";
 import Image from "next/image";
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
@@ -50,7 +51,7 @@ export default function Footer({ contact, branches, routes, policies }: Props) {
         <div className="mb-12 grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-6">
             <Link href="/" className="block font-bold text-white">
-              {contact.logo ? <img className="w-40" alt={contact.name} src={contact.logo} /> : contact.name}
+              {contact.logo ? <CmsImage className="h-auto w-40" alt={contact.name} src={contact.logo} width={160} height={48} /> : contact.name}
             </Link>
             <p className="text-sm leading-relaxed text-slate-300">
               Đối tác vận chuyển quốc tế tin cậy của bạn. Chúng tôi chuyên cung cấp giải pháp logistics toàn diện từ Miền Tây đi khắp thế giới với cam kết an toàn, nhanh chóng và tối ưu chi phí.
@@ -80,12 +81,12 @@ export default function Footer({ contact, branches, routes, policies }: Props) {
     title="DMCA.com Protection Status"
     className="dmca-badge"
   >
-    {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img
+    <Image
+      unoptimized
       src="https://images.dmca.com/Badges/dmca_protected_sml_120m.png?ID=7dd35b48-ff2b-4396-9248-30ff209f2131"
       alt="DMCA.com Protection Status"
-      width="121"
-      height="24"
+      width={121}
+      height={24}
     />
   </a>
 </div>
@@ -135,7 +136,7 @@ export default function Footer({ contact, branches, routes, policies }: Props) {
         <div className="flex flex-col items-center justify-between gap-4 border-t border-slate-700/50 pt-8 text-xs text-slate-400 md:flex-row">
           <p>© {new Date().getFullYear()} <Link href={contact.website}>{new URL(contact.website).hostname}</Link></p>
           <div className="flex flex-wrap items-center gap-4 md:gap-6">
-            <Link href="/phan-hoi-khach-hang" className="hover:text-white">Phản hồi khách hàng</Link>
+            <Link href="/#phan-hoi-khach-hang" className="hover:text-white">Phản hồi khách hàng</Link>
           </div>
         </div>
       </div>

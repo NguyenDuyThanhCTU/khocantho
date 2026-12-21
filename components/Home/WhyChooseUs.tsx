@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import {
   Globe2,
   Coins,
@@ -145,7 +145,7 @@ export default function WhyChooseUs() {
                   >
                     {/* Thanh trượt Active Background (Magic Layout) */}
                     {isActive && (
-                      <motion.div
+                      <m.div
                         layoutId="activeTabBackground"
                         className="absolute inset-0 bg-white rounded-2xl shadow-lg shadow-slate-200/60 border border-slate-100/80 z-0"
                         initial={false}
@@ -159,7 +159,7 @@ export default function WhyChooseUs() {
 
                     {/* Indicator Line (Vệt màu cam bên trái) */}
                     {isActive && (
-                      <motion.div
+                      <m.div
                         layoutId="activeIndicator"
                         className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-12 bg-brand-orange rounded-r-full z-10"
                         transition={{
@@ -202,7 +202,7 @@ export default function WhyChooseUs() {
                         {/* Description chỉ hiện ra mượt mà khi tab đang active trên Desktop */}
                         <AnimatePresence>
                           {isActive && (
-                            <motion.div
+                            <m.div
                               initial={{ opacity: 0, height: 0 }}
                               animate={{ opacity: 1, height: "auto" }}
                               exit={{ opacity: 0, height: 0 }}
@@ -211,7 +211,7 @@ export default function WhyChooseUs() {
                               <p className="text-slate-500 text-sm leading-relaxed mt-2 pr-4">
                                 {reason.description}
                               </p>
-                            </motion.div>
+                            </m.div>
                           )}
                         </AnimatePresence>
                       </div>
@@ -224,7 +224,7 @@ export default function WhyChooseUs() {
             {/* Right: Dynamic Floating Panel */}
             <div className="lg:col-span-7 h-[500px] lg:h-[600px] relative">
               <AnimatePresence mode="wait">
-                <motion.div
+                <m.div
                   key={activeReason.id}
                   initial={{ opacity: 0, y: 40, filter: "blur(8px)" }}
                   animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
@@ -236,14 +236,14 @@ export default function WhyChooseUs() {
                   )}
                 >
                   {/* Background Decor (Thay bằng ảnh thực tế sau này) */}
-                  <motion.div
+                  <m.div
                     initial={{ scale: 0.8, opacity: 0 }}
                     animate={{ scale: 1, opacity: 0.1 }}
                     transition={{ duration: 1 }}
                     className="absolute -top-20 -right-20 w-[400px] h-[400px]"
                   >
                     <activeReason.icon className="w-full h-full text-white" />
-                  </motion.div>
+                  </m.div>
 
                   {/* Floating Glass Content Card */}
                   <div className="relative z-10 bg-white/10 backdrop-blur-xl border border-white/20 p-8 rounded-3xl shadow-2xl">
@@ -252,7 +252,7 @@ export default function WhyChooseUs() {
                     </h4>
                     <ul className="space-y-4">
                       {activeReason.features.map((feature, idx) => (
-                        <motion.li
+                        <m.li
                           key={idx}
                           initial={{ opacity: 0, x: -20 }}
                           animate={{ opacity: 1, x: 0 }}
@@ -263,11 +263,11 @@ export default function WhyChooseUs() {
                             <CheckCircle2 className="w-5 h-5 text-white" />
                           </div>
                           {feature}
-                        </motion.li>
+                        </m.li>
                       ))}
                     </ul>
 
-                    <motion.button
+                    <m.button
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       transition={{ delay: 0.6 }}
@@ -276,9 +276,9 @@ export default function WhyChooseUs() {
                     >
                       Trải nghiệm ngay
                       <ArrowRight className="w-5 h-5 transform group-hover:translate-x-1 transition-transform" />
-                    </motion.button>
+                    </m.button>
                   </div>
-                </motion.div>
+                </m.div>
               </AnimatePresence>
             </div>
           </div>

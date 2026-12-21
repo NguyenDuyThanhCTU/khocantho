@@ -1,8 +1,4 @@
-"use client";
-
-import { motion } from "framer-motion";
 import { CheckCircle2, Clock3, MapPin, Phone } from "lucide-react";
-import { useSiteContact } from "@/components/Layout/SiteContactProvider";
 import { cn } from "@/lib/utils";
 import type { StoreBranch } from "@/lib/dashboard";
 
@@ -11,8 +7,7 @@ const services = [
   "Lấy hàng tận nơi và giao hàng tận nhà miễn phí",
 ];
 
-export default function LocationSection({ branches }: { branches: StoreBranch[] }) {
-  const { tel } = useSiteContact();
+export default function LocationSection({ branches, tel }: { branches: StoreBranch[]; tel: string }) {
   if (!branches.length) return null;
 
   return (
@@ -31,13 +26,9 @@ export default function LocationSection({ branches }: { branches: StoreBranch[] 
           {branches.map((branch, index) => {
             const highlight = index === 0;
             return (
-              <motion.article
+              <article
                 key={branch.id}
                 id={branch.id}
-                initial={{ y: 12 }}
-                whileInView={{ y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: Math.min(index * 0.08, 0.32) }}
                 className={cn(
                   "flex scroll-mt-28 flex-col rounded-2xl border p-6 transition-shadow hover:shadow-lg",
                   highlight
@@ -74,7 +65,7 @@ export default function LocationSection({ branches }: { branches: StoreBranch[] 
                     <Phone aria-hidden="true" className="h-4 w-4" /> Liên hệ gửi hàng
                   </a>
                 )}
-              </motion.article>
+              </article>
             );
           })}
         </div>

@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
-import { DASHBOARD_CACHE_TAG } from "@/lib/dashboard-cache";
+import { planDashboardRevalidation } from "@/lib/dashboard-revalidation";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -29,26 +29,41 @@ export async function POST(request: Request) {
   }
 
   const payload = await new Response(raw).json().catch(() => null);
-  if (!payload || typeof payload.event !== "string" || !payload.event.trim()) {
+  const plan = planDashboardRevalidation(payload);
+  if (!plan) {
     return NextResponse.json({ success: false, errorCode: "invalid_revalidation_payload" }, { status: 400 });
   }
-  const healthCheck = payload.event === "health.check";
-  if (!healthCheck) {
-    revalidateTag(DASHBOARD_CACHE_TAG);
-    revalidatePath("/", "layout");
-    revalidatePath("/sitemap.xml");
-    revalidatePath("/sitemap.txt");
+  if (!plan.health && !plan.acceptedTags.length && !plan.acceptedPaths.length) {
+    return NextResponse.json({ success: false, errorCode: "no_supported_revalidation_targets" }, { status: 400 });
   }
+
+  for (const tag of plan.acceptedTags) revalidateTag(tag);
+  for (const path of plan.acceptedPaths) revalidatePath(path);
+  if (plan.layoutRevalidated) revalidatePath("/", "layout");
+
+  const receiverVersion = "an-tam-express-2";
   return NextResponse.json({
     success: true,
     status: "accepted",
-    event: payload.event,
-    eventId: payload.eventId,
-    contractVersion: "frontend-revalidation-v2",
+    event: plan.event,
+    eventId: plan.eventId,
+    contractVersion: plan.contractVersion,
     ackVersion: "frontend-revalidation-ack-v1",
-    receiverVersion: "an-tam-express-1",
-    acceptedTags: healthCheck ? [] : [DASHBOARD_CACHE_TAG],
-    acceptedPaths: healthCheck ? [] : ["/", "/sitemap.xml", "/sitemap.txt"],
+    receiverVersion,
+    acceptedTags: plan.acceptedTags,
+    acceptedPaths: plan.acceptedPaths,
     errors: [],
+    data: {
+      receiverVersion,
+      contractVersion: plan.contractVersion,
+      event: plan.event,
+      module: plan.module,
+      authMode: "hmac",
+      layoutRevalidated: plan.layoutRevalidated,
+      revalidatedTags: plan.acceptedTags,
+      revalidatedPaths: plan.acceptedPaths,
+      ignoredTags: plan.ignoredTags,
+      ignoredPaths: plan.ignoredPaths,
+    },
   });
 }

@@ -1,3 +1,4 @@
+import CmsImage from "@/components/ui/CmsImage";
 import ContentToc, { buildContentToc } from "@/components/Layout/ContentToc";
 import type { BlogPost } from "@/lib/content-types";
 
@@ -12,11 +13,16 @@ export default function BlogContent({ post }: { post: BlogPost }) {
     >
       <div className="min-w-0">
         {post.coverImage && (
-          <img
-            src={post.coverImage}
-            alt={post.title}
-            className="mb-4 aspect-video max-h-[360px] w-full rounded-xl bg-slate-100 object-cover sm:mb-5"
-          />
+          <div className="relative mb-4 aspect-video max-h-[360px] overflow-hidden rounded-xl bg-slate-100 sm:mb-5">
+            <CmsImage
+              src={post.coverImage}
+              alt={post.title}
+              fill
+              priority
+              sizes={hasToc ? "(min-width: 1400px) 1000px, (min-width: 1024px) 70vw, 100vw" : "(min-width: 1400px) 1340px, 100vw"}
+              className="object-cover"
+            />
+          </div>
         )}
 
         <ContentToc headings={headings} mobile />

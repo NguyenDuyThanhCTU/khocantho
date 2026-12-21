@@ -1,6 +1,3 @@
-"use client";
-
-import { motion } from "framer-motion";
 import { HeartHandshake, Quote, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -72,67 +69,52 @@ const REVIEWS_ROW_2 = [...REVIEWS.slice(3, 6), ...REVIEWS.slice(3, 6)];
 
 export default function LegacyReviews() {
   return (
-    <section id="phan-hoi-khach-hang" aria-labelledby="legacy-reviews-heading">
+    <section id="phan-hoi-khach-hang" className="scroll-mt-24" aria-labelledby="legacy-reviews-heading">
       {/* --- PHẦN 2: HEADER ĐÁNH GIÁ --- */}
       <div className="text-center max-w-3xl mx-auto mb-16 px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
+        <div
           className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-white text-brand-orange font-bold text-sm uppercase tracking-wider mb-6 border border-slate-200 shadow-sm"
         >
           <HeartHandshake className="w-4 h-4" /> Niềm tin từ khách hàng
-        </motion.div>
-        <motion.h3
+        </div>
+        <h3
           id="legacy-reviews-heading"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.1 }}
           className="text-4xl md:text-5xl font-extrabold text-brand-blue leading-tight mb-6"
         >
           Hơn 10,000+ kiện hàng đã cất cánh
-        </motion.h3>
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.2 }}
+        </h3>
+        <p
           className="text-lg text-slate-600"
         >
           Mỗi chuyến hàng thành công là một lời khẳng định cho chất lượng dịch
           vụ của chúng tôi. Lắng nghe chia sẻ từ những khách hàng thân thiết
           tại Miền Tây.
-        </motion.p>
+        </p>
         <p className="mt-3 text-sm text-slate-600">Phản hồi minh họa</p>
       </div>
 
       {/* --- PHẦN 3: REVIEWS (DUAL INFINITE MARQUEE) --- */}
-      <div className="relative flex flex-col gap-6 overflow-hidden py-4">
+      <div className="marquee relative flex flex-col gap-6 overflow-hidden py-4">
         {/* Gradient Mask 2 cạnh cho Reviews */}
         <div className="absolute inset-0 z-20 pointer-events-none bg-gradient-to-r from-slate-50 via-transparent to-slate-50 w-full" />
 
         {/* Hàng 1: Cuộn từ Phải sang Trái */}
-        <motion.div
-          animate={{ x: ["0%", "-50%"] }}
-          transition={{ duration: 40, ease: "linear", repeat: Infinity }}
-          className="flex items-center gap-6 w-max"
+        <div
+          className="marquee-track flex w-max items-center gap-6"
         >
           {REVIEWS_ROW_1.map((review, index) => (
             <ReviewCard key={`row1-${index}`} review={review} />
           ))}
-        </motion.div>
+        </div>
 
         {/* Hàng 2: Cuộn từ Trái sang Phải (Reverse) */}
-        <motion.div
-          animate={{ x: ["-50%", "0%"] }}
-          transition={{ duration: 45, ease: "linear", repeat: Infinity }}
-          className="flex items-center gap-6 w-max"
+        <div
+          className="marquee-track marquee-reverse flex w-max items-center gap-6"
         >
           {REVIEWS_ROW_2.map((review, index) => (
             <ReviewCard key={`row2-${index}`} review={review} />
           ))}
-        </motion.div>
+        </div>
       </div>
     </section>
   );

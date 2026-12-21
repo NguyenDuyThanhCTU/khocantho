@@ -1,29 +1,10 @@
-"use client";
-
-import { motion, Variants } from "framer-motion";
+import CmsImage from "@/components/ui/CmsImage";
 import { ArrowRight, Calendar, BookOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import type { BlogPost } from "@/lib/content-types";
 
 export default function NewsInsights({ posts }: { posts: BlogPost[] }) {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.15 },
-    },
-  };
-
-  const cardVariants: Variants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.6, ease: "easeOut" },
-    },
-  };
-
   return (
     // Background êm dịu, không dùng màu trắng tinh
     <section className="py-24 bg-gradient-to-b from-slate-50 to-slate-100/80">
@@ -52,17 +33,12 @@ export default function NewsInsights({ posts }: { posts: BlogPost[] }) {
         </div>
 
         {/* Bố cục lưới bài viết (Bento-style lai Tạp chí) */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
+        <div
           className="grid grid-cols-1 lg:grid-cols-3 gap-8"
         >
           {posts.map((article, index) => (
-            <motion.div
+            <div
               key={article.id}
-              variants={cardVariants}
               className={cn(
                 "group relative flex flex-col bg-white rounded-3xl overflow-hidden shadow-lg shadow-slate-200/40 border border-slate-100 transition-all duration-300 hover:shadow-2xl hover:shadow-brand-blue/10",
                 index === 0 ? "lg:col-span-2 lg:flex-row" : "col-span-1",
@@ -78,7 +54,7 @@ export default function NewsInsights({ posts }: { posts: BlogPost[] }) {
                 )}
               >
                 <div className="absolute inset-0 transition-transform duration-700 group-hover:scale-105">
-                  {article.coverImage && <img src={article.coverImage} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />}
+                  {article.coverImage && <CmsImage src={article.coverImage} alt="" fill sizes="(min-width: 1280px) 700px, (min-width: 1024px) 55vw, 100vw" className="object-cover" />}
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent lg:bg-gradient-to-r" />
                 </div>
 
@@ -134,9 +110,9 @@ export default function NewsInsights({ posts }: { posts: BlogPost[] }) {
                   <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
                 </Link>
               </div>
-            </motion.div>
+            </div>
           ))}
-        </motion.div>
+        </div>
       </div>
     </section>
   );

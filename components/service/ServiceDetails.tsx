@@ -1,25 +1,18 @@
-"use client";
-
 import ContentToc, { buildContentToc } from "@/components/Layout/ContentToc";
-import { useSiteContact } from "@/components/Layout/SiteContactProvider";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import {
   CheckCircle2,
   XCircle,
-  ChevronDown,
   PackageCheck,
   PackageX,
 } from "lucide-react";
 import type { ServiceRoute } from "@/lib/content-types";
 import { cn } from "@/lib/utils";
 import type { UsShippingRates } from "@/lib/us-shipping-rates";
+import ServiceFaq from "./ServiceFaq";
 import QuickShippingCalculator from "./QuickShippingCalculator";
 
-export default function ServiceDetails({ route, usRates }: { route: ServiceRoute; usRates?: UsShippingRates }) {
-  const contact = useSiteContact();
-  const [openFAQ, setOpenFAQ] = useState<number | null>(0);
+export default function ServiceDetails({ route, usRates, phone, tel }: { route: ServiceRoute; usRates?: UsShippingRates; phone: string; tel: string }) {
   const { html, headings } = buildContentToc(route.description);
   const hasToc = headings.length >= 2;
 
@@ -105,58 +98,7 @@ export default function ServiceDetails({ route, usRates }: { route: ServiceRoute
                 </div>
               )}
               {route.faqs.length > 0 && (
-                <section>
-                  <h2 className="mb-3 text-xl font-extrabold text-brand-navy sm:text-2xl">
-                    Câu hỏi thường gặp
-                  </h2>
-
-                  <div className="space-y-2">
-                    {route.faqs.map((faq, index) => {
-                      const isOpen = openFAQ === index;
-                      return (
-                        <div
-                          key={index}
-                          className={cn(
-                            "bg-white border rounded-xl overflow-hidden transition-all duration-300",
-                            isOpen
-                              ? "border-brand-orange shadow-lg shadow-brand-orange/5"
-                              : "border-slate-200 hover:border-brand-orange/50",
-                          )}
-                        >
-                          <button
-                            type="button"
-                            aria-expanded={isOpen}
-                            onClick={() => setOpenFAQ(isOpen ? null : index)}
-                            className="flex min-h-11 w-full items-center justify-between gap-2 p-3.5 text-left text-sm font-bold text-slate-800"
-                          >
-                            <span>{faq.question}</span>
-                            <ChevronDown
-                              className={cn(
-                                "w-5 h-5 shrink-0 transition-transform duration-300",
-                                isOpen && "rotate-180 text-brand-orange",
-                              )}
-                            />
-                          </button>
-
-                          <AnimatePresence>
-                            {isOpen && (
-                              <motion.div
-                                initial={{ height: 0, opacity: 0 }}
-                                animate={{ height: "auto", opacity: 1 }}
-                                exit={{ height: 0, opacity: 0 }}
-                                transition={{ duration: 0.3 }}
-                              >
-                                <div className="px-3.5 pb-3.5 text-sm leading-relaxed text-slate-600">
-                                  {faq.answer}
-                                </div>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </section>
+                <ServiceFaq faqs={route.faqs} />
               )}
             </div>
           )}
@@ -167,10 +109,10 @@ export default function ServiceDetails({ route, usRates }: { route: ServiceRoute
                 Gọi ngay cho chúng tôi để được giải đáp.
               </p>
               <a
-                href={contact.tel}
+                href={tel}
                 className="inline-flex min-h-11 items-center rounded-lg bg-white px-4 py-2 text-sm font-bold text-brand-navy transition-colors hover:bg-brand-orange hover:text-white"
               >
-                Gọi Hotline {contact.phone}
+                Gọi Hotline {phone}
               </a>
             </div>
           )}

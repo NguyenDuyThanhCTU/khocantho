@@ -2,7 +2,7 @@
 
 import type { RoutePricing } from "@/lib/dashboard";
 import { useState } from "react";
-import { motion, AnimatePresence, Variants } from "framer-motion";
+import { m, AnimatePresence, Variants } from "framer-motion";
 import {
   Calculator,
   Plane,
@@ -73,15 +73,15 @@ export default function PricingTable({ routes, categories }: { routes: RoutePric
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           {/* --- HEADER --- */}
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <motion.div
+            <m.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-white/5 text-brand-orange font-bold text-sm uppercase tracking-wider mb-6 border border-white/10 backdrop-blur-md shadow-[0_0_15px_rgba(249,115,22,0.2)]"
             >
               <DollarSign className="w-4 h-4" /> Bảng giá tham khảo
-            </motion.div>
-            <motion.h3
+            </m.div>
+            <m.h3
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -89,8 +89,8 @@ export default function PricingTable({ routes, categories }: { routes: RoutePric
               className="text-4xl md:text-5xl font-extrabold text-white leading-tight mb-6"
             >
               Cước phí tối ưu cho Miền Tây
-            </motion.h3>
-            <motion.p
+            </m.h3>
+            <m.p
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -98,7 +98,7 @@ export default function PricingTable({ routes, categories }: { routes: RoutePric
               className="text-lg text-slate-300"
             >
               Chọn tuyến để xem cước tham khảo hoặc gửi thông tin kiện hàng để nhận báo giá.
-            </motion.p>
+            </m.p>
           </div>
 
           {/* --- INTERACTIVE TABS --- */}
@@ -121,7 +121,7 @@ export default function PricingTable({ routes, categories }: { routes: RoutePric
                     )}
                   >
                     {isActive && (
-                      <motion.div
+                      <m.div
                         layoutId="pricingTabBg"
                         className="absolute inset-0 bg-gradient-to-r from-brand-orange to-orange-500 rounded-xl shadow-[0_0_20px_rgba(249,115,22,0.4)] z-0"
                         transition={{
@@ -141,7 +141,7 @@ export default function PricingTable({ routes, categories }: { routes: RoutePric
           {/* --- PRICING GRID --- */}
           <div className="min-h-[400px] relative z-20">
             <AnimatePresence mode="wait">
-              <motion.div
+              <m.div
                 key={activeRegion}
                 variants={containerVariants}
                 initial="hidden"
@@ -150,7 +150,7 @@ export default function PricingTable({ routes, categories }: { routes: RoutePric
                 className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
               >
                 {routes.filter((item) => item.categorySlug === activeRegion).map((item) => (
-                  <motion.div
+                  <m.div
                     key={item.slug}
                     variants={cardVariants}
                     className="group relative flex h-full flex-col bg-[#0D2342]/80 backdrop-blur-xl border border-white/5 p-8 rounded-3xl transition-all duration-500 hover:-translate-y-2 hover:border-brand-orange/40 shadow-xl overflow-hidden"
@@ -212,14 +212,14 @@ export default function PricingTable({ routes, categories }: { routes: RoutePric
                       Nhận báo giá ngay{" "}
                       <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
                     </button>
-                  </motion.div>
+                  </m.div>
                 ))}
-              </motion.div>
+              </m.div>
             </AnimatePresence>
           </div>
 
           {/* --- FOOTER DISCLAIMER --- */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
@@ -231,13 +231,13 @@ export default function PricingTable({ routes, categories }: { routes: RoutePric
                 Giá niêm yết theo từng dịch vụ. Liên hệ để xác nhận cước và phụ thu theo kiện hàng.
               </p>
             </div>
-          </motion.div>
+          </m.div>
         </div>
         <div className="mt-8 flex flex-col items-center justify-center text-center">
           <p className="text-brand-600 text-white font-black uppercase tracking-widest text-sm mb-4">
             Tra cứu giá Online ngay
           </p>
-          <motion.a
+          <m.a
             href="/tra-cuu-gia"
             aria-label="Tra cứu giá trực tuyến"
             animate={{ y: [0, 10, 0] }}
@@ -245,7 +245,7 @@ export default function PricingTable({ routes, categories }: { routes: RoutePric
             className="w-14 h-14 rounded-full bg-white shadow-lg border border-brand-100 text-brand-600 flex items-center justify-center hover:bg-brand-50 transition-colors"
           >
             <ChevronDown className="w-8 h-8" />
-          </motion.a>
+          </m.a>
         </div>
       </section>
       <QuotePopup isOpen={isPopupOpen} onClose={() => setIsPopupOpen(false)} />
