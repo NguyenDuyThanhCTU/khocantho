@@ -65,7 +65,7 @@ export default function Footer({ contact, branches, routes, policies }: Props) {
                         href={href}
                         className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 text-sm font-semibold text-white transition-colors hover:bg-brand-orange focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                       >
-                        <Image src={image} alt="" width={20} height={20} unoptimized className="h-5 w-5 shrink-0 rounded-full bg-white object-contain" />
+                        <Image src={image} alt={name} aria-hidden="true" width={20} height={20} unoptimized className="h-5 w-5 shrink-0 rounded-full bg-white object-contain" />
                         {name}
                       </a>
                     </li>

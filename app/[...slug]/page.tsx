@@ -43,7 +43,7 @@ export default async function ContentPage({ params }: Props) {
             <article className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8 lg:p-10">
               <ContentToc headings={headings} mobile />
               <div
-                className="service-article break-words [&_h4]:mb-3 [&_h4]:mt-6 [&_h4]:font-semibold [&_h4]:text-slate-900"
+                className="ck-content flow-root [&_[id]]:scroll-mt-28"
                 dangerouslySetInnerHTML={{ __html: html }}
               />
             </article>

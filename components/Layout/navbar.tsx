@@ -5,7 +5,7 @@ import { useSiteContact } from "@/components/Layout/SiteContactProvider";
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import type { RoutePricing } from "@/lib/dashboard";
+import type { ContentPage, RoutePricing } from "@/lib/dashboard";
 import { Menu, X, ChevronDown, Phone } from "lucide-react";
 import { cn } from "@/lib/utils";
 import GoogleTranslate from "./GoogleTranslate";
@@ -28,7 +28,23 @@ function NewsCategoryLinks({ className, onSelect }: { className: string; onSelec
   ));
 }
 
-export default function Navbar({ routes, categories }: { routes: Pick<RoutePricing[number], "slug" | "title" | "categorySlug">[]; categories: { slug: string; name: string }[] }) {
+type CompanyPageLink = Pick<ContentPage, "slug" | "title">;
+
+function CompanyPageLinks({ pages, className, onSelect }: { pages: CompanyPageLink[]; className: string; onSelect: () => void }) {
+  return pages.map(({ slug, title }) => (
+    <li key={slug}>
+      <Link href={`/${slug.split("/").map(encodeURIComponent).join("/")}`} onClick={onSelect} className={className}>
+        {title}
+      </Link>
+    </li>
+  ));
+}
+
+export default function Navbar({ routes, categories, companyPages }: {
+  routes: Pick<RoutePricing[number], "slug" | "title" | "categorySlug">[];
+  categories: { slug: string; name: string }[];
+  companyPages: CompanyPageLink[];
+}) {
   const contact = useSiteContact();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false); // Trạng thái mở Mobile Menu
@@ -36,7 +52,9 @@ export default function Navbar({ routes, categories }: { routes: Pick<RoutePrici
 
   // Trạng thái Accordion cho Mobile
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
+  const [mobileCompanyOpen, setMobileCompanyOpen] = useState(false);
   const [mobileNewsOpen, setMobileNewsOpen] = useState(false);
+  const isCompanyOpen = activeDropdown === "company";
   const isNewsOpen = activeDropdown === "news";
 
   // Xử lý đổi màu Navbar khi cuộn
@@ -101,6 +119,54 @@ export default function Navbar({ routes, categories }: { routes: Pick<RoutePrici
 
               </div>
 
+              {companyPages.length > 0 ? (
+                <div
+                  className="relative flex h-20 items-center"
+                  onPointerEnter={(event) => {
+                    if (event.pointerType === "mouse") setActiveDropdown("company");
+                  }}
+                  onPointerLeave={(event) => {
+                    if (event.pointerType === "mouse") {
+                      setActiveDropdown((current) => current === "company" ? null : current);
+                    }
+                  }}
+                  onBlur={(event) => {
+                    if (isCompanyOpen && !event.currentTarget.contains(event.relatedTarget)) setActiveDropdown(null);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape" && isCompanyOpen) {
+                      setActiveDropdown(null);
+                      event.currentTarget.querySelector("button")?.focus();
+                    }
+                  }}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isCompanyOpen}
+                    aria-controls="company-menu-desktop"
+                    onClick={() => setActiveDropdown(isCompanyOpen ? null : "company")}
+                    className="flex items-center gap-1 whitespace-nowrap text-sm font-medium text-slate-700 transition-colors hover:text-brand-orange"
+                  >
+                    Giới thiệu
+                    <ChevronDown aria-hidden="true" className={cn("h-4 w-4 transition-transform", isCompanyOpen && "rotate-180")} />
+                  </button>
+                  <ul
+                    id="company-menu-desktop"
+                    hidden={!isCompanyOpen}
+                    className="absolute top-full left-0 max-h-[calc(100dvh-5rem)] w-64 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl"
+                  >
+                    <CompanyPageLinks
+                      pages={companyPages}
+                      onSelect={() => setActiveDropdown(null)}
+                      className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-orange"
+                    />
+                  </ul>
+                </div>
+              ) : (
+                <Link href="/#ve-chung-toi" className="whitespace-nowrap text-sm font-medium text-slate-700 transition-colors hover:text-brand-orange">
+                  Giới thiệu
+                </Link>
+              )}
               <Link
                 href="/bang-gia"
                 className="text-sm font-medium text-slate-700 hover:text-brand-orange transition-colors"
@@ -114,12 +180,6 @@ export default function Navbar({ routes, categories }: { routes: Pick<RoutePrici
                 Tra cứu giá trực tuyến
               </Link>
 
-              <Link
-                href="/hinh-anh"
-                className="text-sm font-medium text-slate-700 hover:text-brand-orange transition-colors"
-              >
-                Hình ảnh
-              </Link>
               <div
                 className="relative flex h-20 items-center"
                 onPointerEnter={(event) => {
@@ -243,6 +303,38 @@ export default function Navbar({ routes, categories }: { routes: Pick<RoutePrici
 
               </div>
 
+              {companyPages.length > 0 ? (
+                <div className="border-b border-slate-100">
+                  <button
+                    type="button"
+                    aria-expanded={mobileCompanyOpen}
+                    aria-controls="company-menu-mobile"
+                    onClick={() => setMobileCompanyOpen(!mobileCompanyOpen)}
+                    className="flex w-full items-center justify-between py-3 text-lg font-bold text-slate-800"
+                  >
+                    Giới thiệu
+                    <ChevronDown aria-hidden="true" className={cn("h-5 w-5 transition-transform", mobileCompanyOpen && "rotate-180 text-brand-orange")} />
+                  </button>
+                  <ul id="company-menu-mobile" hidden={!mobileCompanyOpen} className="pb-2 pl-3">
+                    <CompanyPageLinks
+                      pages={companyPages}
+                      onSelect={() => {
+                        setMobileCompanyOpen(false);
+                        setIsOpen(false);
+                      }}
+                      className="flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-orange"
+                    />
+                  </ul>
+                </div>
+              ) : (
+                <Link
+                  href="/#ve-chung-toi"
+                  onClick={() => setIsOpen(false)}
+                  className="block border-b border-slate-100 py-3 text-lg font-bold text-slate-800"
+                >
+                  Giới thiệu
+                </Link>
+              )}
               <Link
                 href="/bang-gia"
                 onClick={() => setIsOpen(false)}
@@ -256,13 +348,6 @@ export default function Navbar({ routes, categories }: { routes: Pick<RoutePrici
                 className="block py-3 text-lg font-bold text-slate-800 border-b border-slate-100"
               >
                 Tra cứu giá trực tuyến
-              </Link>
-              <Link
-                href="/hinh-anh"
-                onClick={() => setIsOpen(false)}
-                className="block py-3 text-lg font-bold text-slate-800 border-b border-slate-100"
-              >
-                Hình ảnh
               </Link>
               <div className="border-b border-slate-100">
                 <div className="flex items-center justify-between">

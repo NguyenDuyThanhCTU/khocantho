@@ -40,9 +40,9 @@ export default function HeroSection({ description, routes }: Props) {
             </p>
 
             <h1 id="home-hero-title" className="text-[clamp(2.25rem,8.5vw,3.75rem)] font-extrabold leading-[1.04] lg:text-[clamp(2.25rem,3.8vw,4.5rem)]">
-              <span className="block">Mang Miền Tây</span>
+              <span className="block">Gửi hàng quốc tế </span>
               <span className="block bg-gradient-to-r from-brand-orange to-yellow-400 bg-clip-text text-transparent">
-                Vươn Tầm Thế Giới
+                từ Cần Thơ
               </span>
             </h1>
 

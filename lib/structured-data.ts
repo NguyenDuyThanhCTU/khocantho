@@ -1,5 +1,5 @@
 import { SITE_URL, type SiteContact } from "./dashboard";
-import type { BlogPost, ServiceRoute } from "./content-types";
+import { DEFAULT_ARTICLE_AUTHOR, type BlogPost, type ServiceRoute } from "./content-types";
 import { pageSummary } from "./page-metadata";
 
 export type Breadcrumb = { name: string; path: string };
@@ -9,20 +9,27 @@ export function schemaUrl(path: string) {
   return new URL(path, SITE_URL).href;
 }
 
-function organization(contact: SiteContact) {
-  const name = contact.name.trim();
-  if (!name) return;
+export function organizationSchema(contact: SiteContact) {
+  const sameAs = [...new Set([contact.facebook, contact.youtube, contact.zaloOa].filter(Boolean))];
   return {
     "@type": "Organization",
     "@id": schemaUrl("/#organization"),
-    name,
+    name: contact.name.trim() || "An Tâm Express",
     url: contact.website,
     logo: contact.logo,
+    telephone: contact.phone.trim() || undefined,
+    address: contact.address ? {
+      "@type": "PostalAddress",
+      streetAddress: contact.address,
+      addressCountry: "VN",
+    } : undefined,
+    sameAs: sameAs.length ? sameAs : undefined,
   };
 }
 
 export function articleSchema(post: BlogPost, path: string, contact: SiteContact) {
   const url = schemaUrl(path);
+  const author = post.author ?? DEFAULT_ARTICLE_AUTHOR;
   return {
     "@type": "Article" as const,
     "@id": `${url}#article`,
@@ -34,7 +41,12 @@ export function articleSchema(post: BlogPost, path: string, contact: SiteContact
     dateModified: post.updatedAt,
     articleSection: post.categorySlug ? post.category : undefined,
     inLanguage: "vi",
-    publisher: organization(contact),
+    author: {
+      "@type": post.author ? "Person" : "Organization",
+      name: author.name,
+      url: author.profileUrl ? schemaUrl(author.profileUrl) : undefined,
+    },
+    publisher: organizationSchema(contact),
   };
 }
 
@@ -48,6 +60,6 @@ export function serviceSchema(route: ServiceRoute, path: string, contact: SiteCo
     description: pageSummary(route.seoDescription, route.excerpt, route.description) || undefined,
     image: route.coverImage,
     areaServed: route.destination,
-    provider: organization(contact),
+    provider: organizationSchema(contact),
   };
 }

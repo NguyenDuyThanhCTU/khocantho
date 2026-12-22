@@ -1,6 +1,7 @@
 import { cache } from "react";
 import sanitizeHtml from "sanitize-html";
-import type { BlogPost, ServiceRoute } from "./content-types";
+import type { ArticleContributor, BlogPost, ServiceRoute } from "./content-types";
+import { DEFAULT_IMAGE_ALT } from "./image-alt";
 import { isRetiredPage } from "./retired-pages";
 import { dashboardFetchTags, DASHBOARD_REVALIDATE_SECONDS } from "./dashboard-cache";
 
@@ -15,6 +16,9 @@ export type SiteContact = {
   website: string;
   name: string;
   logo?: string;
+  address?: string;
+  youtube?: string;
+  zaloOa?: string;
   tiktok?: string;
 };
 
@@ -81,9 +85,9 @@ const getSiteSettings = cache(async () =>
   (await read<{
     frontendUrl?: string;
     siteName?: string;
-    branding?: { logo?: string; logoUrl?: string };
+    branding?: { logo?: string; logoUrl?: string; ogImageUrl?: string };
     contact?: { phone?: string; hotline?: string; zalo?: string; email?: string };
-    social?: { facebook?: string; zaloChat?: string; tiktok?: string };
+    social?: { facebook?: string; youtube?: string; zaloChat?: string; zaloOa?: string; tiktok?: string };
     storeInfo?: {
       location?: { address?: string; mapIframe?: string };
       branches?: (Omit<StoreBranch, "id"> & { id?: string | number })[];
@@ -165,6 +169,9 @@ export const getSiteContact = cache(async (): Promise<SiteContact> => {
     email: site?.contact?.email || "",
     name: site?.siteName || "",
     logo: httpsUrl(site?.branding?.logoUrl || site?.branding?.logo),
+    address: site?.storeInfo?.location?.address?.trim() || undefined,
+    youtube: httpsUrl(site?.social?.youtube),
+    zaloOa: httpsUrl(site?.social?.zaloOa),
     tiktok: httpsUrl(site?.social?.tiktok),
     website: httpsUrl(site?.frontendUrl) || SITE_URL,
   };
@@ -181,6 +188,7 @@ export async function getSiteSeo() {
     description: seo?.description,
     keywords: seo?.keywords ?? [],
     image: httpsUrl(seo?.ogImage),
+    defaultShareImage: httpsUrl(site?.branding?.ogImageUrl),
     gtmId: gtmId && /^GTM-[A-Z0-9]+$/.test(gtmId) ? gtmId : undefined,
     ga4Id: ga4Id && /^G-[A-Z0-9]+$/.test(ga4Id) ? ga4Id : undefined,
     googleVerification: seo?.verification?.googleSiteVerification,
@@ -211,10 +219,22 @@ type DashboardPost = {
   seoTitle?: string | null;
   seoDescription?: string | null;
   recruitment?: unknown;
+  author?: ArticleContributor | null;
+  reviewedBy?: ArticleContributor | null;
 };
 
+function articleContributor(contributor?: ArticleContributor | null): ArticleContributor | undefined {
+  const name = contributor?.name?.trim();
+  if (!name) return;
+  const profile = contributor?.profileUrl?.trim();
+  const profileUrl = profile?.startsWith("/") && !/^\/[\\/]/.test(profile)
+    ? httpsUrl(SITE_URL + profile)
+    : httpsUrl(profile);
+  return { name, profileUrl };
+}
+
 function blogPost(post: DashboardPost): BlogPost {
-  const content = cleanContent(post.content || "");
+  const content = cleanContent(post.content || "", { preserveCkEditorFormatting: true });
   const words = sanitizeHtml(content, { allowedTags: [], allowedAttributes: {} }).split(/\s+/).filter(Boolean);
   return {
     id: post.id,
@@ -230,23 +250,46 @@ function blogPost(post: DashboardPost): BlogPost {
     categorySlug: post.category?.slug,
     tags: post.tags.map((tag) => tag.name),
     readTime: words.length ? `${Math.ceil(words.length / 200)} phút` : "",
+    author: articleContributor(post.author),
+    reviewedBy: articleContributor(post.reviewedBy),
     isFeatured: post.isFeatured,
     seoTitle: post.seoTitle || undefined,
     seoDescription: post.seoDescription || undefined,
   };
 }
 
-export function cleanContent(content: string) {
+export function cleanContent(content: string, { preserveCkEditorFormatting = false } = {}) {
   return sanitizeHtml(content, {
     allowedTags: [...sanitizeHtml.defaults.allowedTags, "img", "figure", "figcaption"],
     allowedAttributes: {
       a: ["href", "title"],
-      img: ["src", "alt", "width", "height", "loading"],
+      img: ["src", "alt", "width", "height", "loading", ...(preserveCkEditorFormatting ? ["style"] : [])],
+      ...(preserveCkEditorFormatting ? { figure: ["class", "style"], p: ["style"] } : {}),
       th: ["scope", "colspan", "rowspan"],
       td: ["colspan", "rowspan"],
     },
+    ...(preserveCkEditorFormatting ? {
+      allowedClasses: {
+        figure: [
+          "image", "table", "image_resized", "image-style-side",
+          "image-style-align-left", "image-style-align-center", "image-style-align-right",
+          "image-style-block-align-left", "image-style-block-align-right",
+        ],
+      },
+      allowedStyles: {
+        figure: { width: [/^\d+(?:\.\d+)?(?:%|px)$/] },
+        img: { "aspect-ratio": [/^\d+(?:\.\d+)?(?:\s*\/\s*\d+(?:\.\d+)?)?$/] },
+        p: { "text-align": [/^(?:left|center|right|justify|start|end)$/] },
+      },
+    } : {}),
     allowedSchemes: ["https", "mailto", "tel"],
     allowProtocolRelative: false,
+    transformTags: {
+      img: (tagName, attribs) => ({
+        tagName,
+        attribs: { ...attribs, alt: attribs.alt?.trim() || DEFAULT_IMAGE_ALT },
+      }),
+    },
   });
 }
 
@@ -315,7 +358,7 @@ export type ContentPage = {
 export const getPageBySlug = cache(async (slug: string) => {
   if (!/^[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(slug)) return;
   const page = (await read<ContentPage>(`pages/${encodeURIComponent(slug)}`))?.data;
-  return page && { ...page, content: cleanContent(page.content ?? "") };
+  return page && { ...page, content: cleanContent(page.content ?? "", { preserveCkEditorFormatting: true }) };
 });
 
 export async function getPageContent(slug: string) {
@@ -333,6 +376,10 @@ export const getPublishedPages = cache(async () => (await Promise.all([
   getPagesByPurpose("LEGAL"),
   getPagesByPurpose("POLICY"),
 ])).flat());
+
+export const getCompanyPageLinks = cache(async () =>
+  (await getPagesByPurpose("COMPANY")).map(({ slug, title }) => ({ slug, title })),
+);
 
 const policyOrder = [
   "dieu-khoan-su-dung",

@@ -19,7 +19,7 @@ export default function ServiceHero({ route }: { route: Pick<ServiceRoute, "cove
       <section className="relative overflow-hidden bg-[#0A192F] py-6 sm:py-8 lg:py-9">
         {/* Background Image with Overlay */}
         <div className="absolute inset-0 z-0">
-          {route.coverImage && <CmsImage src={route.coverImage} alt="" fill sizes="100vw" className="object-cover opacity-20" />}
+          {route.coverImage && <CmsImage src={route.coverImage} aria-hidden="true" fill sizes="100vw" className="object-cover opacity-20" />}
           <div className="absolute inset-0 bg-gradient-to-t from-[#0A192F] via-[#0A192F]/80 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-r from-[#0A192F] via-[#0A192F]/50 to-transparent" />
         </div>

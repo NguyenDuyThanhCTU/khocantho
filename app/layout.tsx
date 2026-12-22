@@ -1,6 +1,6 @@
 // app/layout.tsx
 import type { Metadata } from "next";
-import { getPolicyLinks, getRoutePricing, getServiceCategories, getSiteContact, getSiteSeo, getStoreBranches, SITE_URL } from "@/lib/dashboard";
+import { getCompanyPageLinks, getPolicyLinks, getRoutePricing, getServiceCategories, getSiteContact, getSiteSeo, getStoreBranches, SITE_URL } from "@/lib/dashboard";
 import { SiteContactProvider } from "@/components/Layout/SiteContactProvider";
 import { Inter } from "next/font/google";
 import "./globals.css";
@@ -23,6 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const seo = await getSiteSeo();
   return {
     metadataBase: new URL(SITE_URL),
+    viewport: { width: "device-width", initialScale: 1 },
     verification: {
       google: Array.from(new Set(
         ["ZBDrqly06P7btOLUa1MxjsDh0L7EU8-HMPQbafuw3Sw", seo.googleVerification]
@@ -40,13 +41,14 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [contact, seo, branches, routes, categories, policies] = await Promise.all([
+  const [contact, seo, branches, routes, categories, policies, companyPages] = await Promise.all([
     getSiteContact(),
     getSiteSeo(),
     getStoreBranches(),
     getRoutePricing(),
     getServiceCategories(),
     getPolicyLinks(),
+    getCompanyPageLinks(),
   ]);
   return (
     <html lang="vi" className="scroll-smooth">
@@ -66,6 +68,7 @@ export default async function RootLayout({
           <Navbar
             routes={routes.map(({ slug, title, categorySlug }) => ({ slug, title, categorySlug }))}
             categories={categories.filter((category) => category.itemCount > 0).map(({ slug, name }) => ({ slug, name }))}
+            companyPages={companyPages}
           />
           <main className="flex-grow pt-20">{children}</main>
           <Locations branches={branches} tel={contact.tel} />

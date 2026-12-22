@@ -80,7 +80,7 @@ function BlogCard({ post, lazyImage }: { post: BlogPost; lazyImage: boolean }) {
               fill
               sizes="(min-width: 1280px) 400px, (min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
               loading={lazyImage ? "lazy" : "eager"}
-              alt=""
+              aria-hidden="true"
               className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105"
             />
             <div className="absolute left-3 top-3">{category}</div>

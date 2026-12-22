@@ -6,6 +6,12 @@ Copy `.env.example` to `.env.local` and set `DASHBOARD_PUBLIC_SITE_KEY`. Set the
 
 DASHBOARD supplies store contacts, service categories, routes, published articles and pages, FAQs, gallery photos, partners, and reviews. Quotes are submitted to DASHBOARD as `QUOTE` entries. The shipping calculator uses its original Google Sheets CSV and calculation rules for weight, dimensional weight and price tiers.
 
+## Article bylines and organization profiles
+
+For published posts, the DASHBOARD API can include optional author and reviewedBy objects, each with a name and a profileUrl. Use the real contributor’s name and link to their published profile with their expertise and experience. A profile can be a root-relative path to a published DASHBOARD page or an external HTTPS URL. The article byline and the Article schema use the same author record. Posts without a named author are attributed to An Tâm Express and link to the company profile.
+
+The homepage Organization schema reads Facebook, YouTube and the Zalo Official Account from social.facebook, social.youtube and social.zaloOa in DASHBOARD site settings.
+
 ## Listed service prices
 
 The homepage and `/bang-gia` display the listed price and unit configured on each published DASHBOARD service. The shipping calculator uses its separate Google Sheets CSV.

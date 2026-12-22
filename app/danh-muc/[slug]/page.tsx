@@ -41,7 +41,7 @@ export default async function ServiceCategoryPage({ params }: Props) {
                 <Link href={`/dich-vu/${route.slug}`} className="block h-full hover:text-brand-orange">
                   {route.image && (
                   <div className="relative aspect-[3/2]">
-                    <CmsImage src={route.image} alt="" fill sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+                    <CmsImage src={route.image} aria-hidden="true" fill sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw" className="object-cover" />
                   </div>
                 )}
                   <div className="p-6">

@@ -54,7 +54,7 @@ export default function NewsInsights({ posts }: { posts: BlogPost[] }) {
                 )}
               >
                 <div className="absolute inset-0 transition-transform duration-700 group-hover:scale-105">
-                  {article.coverImage && <CmsImage src={article.coverImage} alt="" fill sizes="(min-width: 1280px) 700px, (min-width: 1024px) 55vw, 100vw" className="object-cover" />}
+                  {article.coverImage && <CmsImage src={article.coverImage} aria-hidden="true" fill sizes="(min-width: 1280px) 700px, (min-width: 1024px) 55vw, 100vw" className="object-cover" />}
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent lg:bg-gradient-to-r" />
                 </div>
 

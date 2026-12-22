@@ -1,4 +1,5 @@
 import Image, { type ImageProps } from "next/image";
+import { DEFAULT_IMAGE_ALT } from "@/lib/image-alt";
 
 const optimizableOrigins = new Set(["https://dashboard.dnaagency.com.vn", "https://api.dnaagency.com.vn"]);
 
@@ -12,6 +13,6 @@ function canOptimize(src: string) {
   }
 }
 
-export default function CmsImage({ src, alt, ...props }: Omit<ImageProps, "src" | "unoptimized"> & { src: string }) {
-  return <Image {...props} src={src} alt={alt} unoptimized={!canOptimize(src)} />;
+export default function CmsImage({ src, alt, ...props }: Omit<ImageProps, "src" | "alt" | "unoptimized"> & { src: string; alt?: string }) {
+  return <Image {...props} src={src} alt={alt?.trim() || DEFAULT_IMAGE_ALT} unoptimized={!canOptimize(src)} />;
 }

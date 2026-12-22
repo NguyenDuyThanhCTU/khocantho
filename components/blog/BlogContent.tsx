@@ -27,7 +27,7 @@ export default function BlogContent({ post }: { post: BlogPost }) {
 
         <ContentToc headings={headings} mobile />
         <article
-          className="service-article break-words [&_h2]:mb-3 [&_h2]:mt-7 [&_h2:first-child]:mt-0 [&_h3]:mt-5 [&_h4]:mb-2 [&_h4]:mt-4 [&_h4]:font-semibold [&_p]:my-3"
+          className="ck-content flow-root [&_[id]]:scroll-mt-28"
           dangerouslySetInnerHTML={{ __html: html }}
         />
 

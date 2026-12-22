@@ -1,7 +1,7 @@
 import CmsImage from "@/components/ui/CmsImage";
 import { Metadata } from "next";
 import { missingPageMetadata, pageMetadata, pageSummary } from "@/lib/page-metadata";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getAllPosts, getPostBySlug, getSiteContact } from "@/lib/dashboard";
@@ -11,12 +11,18 @@ import BlogDetailHero from "@/components/blog/BlogDetailHero";
 import BlogContent from "@/components/blog/BlogContent";
 
 interface Props {
-  params: { slug: string };
+  params: { slug: string[] };
+}
+
+function requestedPostSlug(segments: string[]) {
+  const slug = segments.at(-1);
+  if (!slug) notFound();
+  return slug;
 }
 
 // 1. GENERATE DYNAMIC METADATA (SEO)
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const post = await getPostBySlug(params.slug);
+  const post = await getPostBySlug(requestedPostSlug(params.slug));
   if (!post) return missingPageMetadata("Không tìm thấy bài viết");
 
   return pageMetadata({
@@ -30,15 +36,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 // 2. MAIN PAGE COMPONENT
 export default async function BlogPostPage({ params }: Props) {
-  const post = await getPostBySlug(params.slug);
+  const slug = requestedPostSlug(params.slug);
+  const post = await getPostBySlug(slug);
 
   // Xử lý 404 nếu slug không tồn tại
   if (!post) {
     notFound();
   }
 
-  const [posts, contact] = await Promise.all([getAllPosts(), getSiteContact()]);
   const path = `/bai-viet/${encodeURIComponent(post.slug)}`;
+  if (params.slug.length !== 1 || slug !== post.slug) permanentRedirect(path);
+
+  const [posts, contact] = await Promise.all([getAllPosts(), getSiteContact()]);
   const category = post.categorySlug
     ? { name: post.category, path: `/chuyen-muc/${encodeURIComponent(post.categorySlug)}` }
     : { name: "Tin tức và cẩm nang gửi hàng", path: "/chuyen-muc" };
@@ -72,7 +81,7 @@ export default async function BlogPostPage({ params }: Props) {
                   className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-brand-blue transition-colors hover:border-brand-orange hover:bg-white"
                 >
                   {post.coverImage && (
-                    <CmsImage src={post.coverImage} alt="" width={80} height={56} sizes="(min-width: 1024px) 80px, (min-width: 768px) 64px, 80px" className="h-14 w-20 shrink-0 rounded-md object-cover md:w-16 lg:w-20" />
+                    <CmsImage src={post.coverImage} aria-hidden="true" width={80} height={56} sizes="(min-width: 1024px) 80px, (min-width: 768px) 64px, 80px" className="h-14 w-20 shrink-0 rounded-md object-cover md:w-16 lg:w-20" />
                   )}
                   <span className="min-w-0 flex-1 line-clamp-3 text-sm font-bold leading-snug">{post.title}</span>
                   <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-slate-500" />

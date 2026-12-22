@@ -1,3 +1,13 @@
+export type ArticleContributor = {
+  name: string;
+  profileUrl?: string;
+};
+
+export const DEFAULT_ARTICLE_AUTHOR = {
+  name: "An Tâm Express",
+  profileUrl: "/ve-an-tam-express",
+};
+
 export interface BlogPost {
   id: string;
   slug: string;
@@ -12,6 +22,8 @@ export interface BlogPost {
   categorySlug?: string;
   tags: string[];
   readTime: string;
+  author?: ArticleContributor;
+  reviewedBy?: ArticleContributor;
   isFeatured?: boolean;
   seoTitle?: string;
   seoDescription?: string;

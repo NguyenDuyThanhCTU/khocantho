@@ -91,7 +91,7 @@ export default function WhyChooseUs() {
   return (
     // Nền xám ngọc trai (slate-50) kết hợp pattern chìm sang trọng
     <>
-      <section className="py-24 bg-slate-50 relative overflow-hidden">
+      <section id="ve-chung-toi" className="scroll-mt-20 py-24 bg-slate-50 relative overflow-hidden">
         {/* Subtle Background Elements */}
         <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-brand-blue/5 rounded-full blur-[100px] pointer-events-none" />
         <div className="absolute bottom-0 left-[-10%] w-[500px] h-[500px] bg-brand-orange/5 rounded-full blur-[120px] pointer-events-none" />
