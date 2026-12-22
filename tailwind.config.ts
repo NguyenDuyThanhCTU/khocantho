@@ -37,7 +37,7 @@ const config: Config = {
       },
       backgroundImage: {
         "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
-        "hero-pattern": "url('/images/grid.svg')", // Chuẩn bị cho phần background hiện đại
+        "hero-pattern": "url('https://dashboard.dnaagency.com.vn/api/public/media/62278d2c-442f-42b9-86f0-d21ee20acb25')", // Chuẩn bị cho phần background hiện đại
         marquee: "marquee 25s linear infinite", // Tốc độ chạy 25s
       },
       animation: {

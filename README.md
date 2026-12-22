@@ -51,6 +51,8 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 ## Deploy on LiteSpeed
 
+Run `npm run build` to produce the deployable package in `.next/standalone`. The build copies `public` and `.next/static` into the package. Deploy the entire directory from one build and restart the Node process with `node server.js` from that directory.
+
 Merge the rules from [deploy/litespeed.htaccess](deploy/litespeed.htaccess) at the top of the domain’s active document-root .htaccess before application routing rules. These rules redirect HTTP and www requests to https://khocantho.klatexpress.com and remove X-Powered-By from public responses. The Next.js middleware applies the same canonical redirect when a request reaches the app. If LiteSpeed runs behind a reverse proxy, configure that proxy to forward the original request protocol.
 
 ## Deploy on Vercel

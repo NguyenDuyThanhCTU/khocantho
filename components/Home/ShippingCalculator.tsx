@@ -91,7 +91,7 @@ export default function ShippingCalculator() {
         id="calculator"
         className="py-20 bg-brand-900 text-white relative overflow-hidden"
       >
-        <div className="absolute inset-0 bg-[url('/images/grid.svg')] opacity-10 bg-repeat"></div>
+        <div className="absolute inset-0 bg-[url('https://dashboard.dnaagency.com.vn/api/public/media/62278d2c-442f-42b9-86f0-d21ee20acb25')] opacity-10 bg-repeat"></div>
         <div className="absolute -top-20 -right-20 w-96 h-96 bg-accent-600/20 rounded-full blur-3xl"></div>
 
         <div className="container px-4 md:px-6 relative z-10 mx-auto">

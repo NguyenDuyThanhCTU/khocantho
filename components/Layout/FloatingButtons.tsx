@@ -35,21 +35,21 @@ export default function FloatingButtons() {
       name: "Chat Zalo",
       href: contact.zalo,
       image:
-        "/images/zalo.webp",
+        "https://dashboard.dnaagency.com.vn/api/public/media/8557a0f5-452b-4f27-b823-f25693988d93",
     },
     {
       id: "facebook",
       name: "Facebook",
       href: contact.facebook,
       image:
-        "/images/facebook.webp",
+        "https://dashboard.dnaagency.com.vn/api/public/media/3bc40335-79e0-4a9d-b375-9ec2aab056c3",
     },
     {
       id: "whatsapp",
       name: "WhatsApp",
       href: contact.tiktok || "",
       image:
-        "/images/tiktok.webp",
+        "https://dashboard.dnaagency.com.vn/api/public/media/bc64e51a-0e5c-4986-b4f2-9287c592bc52",
     },
   ];
 

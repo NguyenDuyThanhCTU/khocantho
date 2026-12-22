@@ -25,7 +25,7 @@ export default function FinalCTA() {
             className="absolute -bottom-20 right-10 w-[500px] h-[500px] bg-white rounded-full blur-3xl opacity-50 motion-safe:animate-[cta-drift-reverse_12s_ease-in-out_infinite]"
           />
           {/* Subtle Icon Pattern */}
-          <div className="absolute inset-0 bg-[url('/images/shipping-icons-pattern.svg')] opacity-10" />
+          <div className="absolute inset-0 bg-[url('https://dashboard.dnaagency.com.vn/api/public/media/d9a05bd1-91e9-4504-a593-245e5fc2e64b')] opacity-10" />
         </div>
 
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center text-white">
