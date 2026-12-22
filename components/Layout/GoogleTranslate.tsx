@@ -242,7 +242,7 @@ const GoogleTranslate = () => {
         >
           <div className="relative w-6 h-4 overflow-hidden rounded-sm border border-gray-100">
             <Image
-              src={selectedLang.flag === "vn" ? "/images/https://dashboard.dnaagency.com.vn/api/public/media/2fde38ce-92e3-4bb0-acc7-f461fdc43563" : `https://flagcdn.com/w40/${selectedLang.flag}.png`}
+              src={selectedLang.flag === "vn" ? "/images/flag-vn.png" : `https://flagcdn.com/w40/${selectedLang.flag}.png`}
               alt=""
               fill sizes="24px" unoptimized className="object-cover"
             />
@@ -291,7 +291,7 @@ const GoogleTranslate = () => {
                   >
                     <div className="relative w-6 h-4 overflow-hidden rounded-sm border border-gray-200 shadow-sm shrink-0">
                       <Image
-                        src={`https://flagcdn.com/w40/${lang.flag}.png`}
+                        src={lang.flag === "vn" ? "/images/flag-vn.png" : `https://flagcdn.com/w40/${lang.flag}.png`}
                         alt=""
                         fill sizes="24px" unoptimized className="object-cover"
                         loading="lazy"

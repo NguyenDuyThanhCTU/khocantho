@@ -15,7 +15,6 @@ const nextConfig = {
     }];
   },
   images: {
-    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384, 512],
     remotePatterns: [
       { protocol: "https", hostname: "dashboard.dnaagency.com.vn", port: "", pathname: "/api/public/media/**" },
       { protocol: "https", hostname: "api.dnaagency.com.vn", port: "", pathname: "/api/public/media/**" },

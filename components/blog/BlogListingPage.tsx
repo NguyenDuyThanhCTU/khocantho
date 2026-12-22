@@ -29,8 +29,6 @@ export default function BlogListingPage({
           <div className="absolute inset-0 bg-[url('/images/dots-pattern.svg')] opacity-[0.05] invert" />
           <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-brand-orange/10 rounded-full blur-[150px]" />
           <div className="absolute bottom-0 left-1/4 w-[500px] h-[500px] bg-blue-500/10 rounded-full blur-[120px]" />
-          {/* World map outline chìm */}
-          <div className="absolute inset-0 opacity-[0.02] bg-[url('/images/world-outline.svg')] bg-center bg-no-repeat scale-125" />
         </div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
