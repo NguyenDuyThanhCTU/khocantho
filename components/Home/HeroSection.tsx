@@ -28,8 +28,8 @@ export default function HeroSection({ description, routes }: Props) {
           backgroundImage: "repeating-linear-gradient(30deg, white 0 1px, transparent 1px 32px), repeating-linear-gradient(150deg, white 0 1px, transparent 1px 32px), repeating-linear-gradient(90deg, white 0 1px, transparent 1px 37px)",
         }}
       />
-      <div aria-hidden="true" className="pointer-events-none absolute -right-[5%] -top-[10%] h-[600px] w-[600px] rounded-full bg-brand-orange/30 blur-[150px]" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-[10%] -left-[10%] h-[500px] w-[500px] rounded-full bg-blue-500/20 blur-[150px]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,107,0,0.2),transparent_55%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(59,130,246,0.14),transparent_50%)]" />
 
       <div className="container relative z-10 mx-auto px-5 md:px-8">
         <div className={`grid items-center gap-10 lg:gap-16 ${featured.length ? "lg:grid-cols-2" : ""}`}>
@@ -49,7 +49,7 @@ export default function HeroSection({ description, routes }: Props) {
             {description && <p className="max-w-xl text-lg leading-relaxed text-slate-300 md:text-xl">{description}</p>}
 
             <div className="flex flex-wrap items-center gap-4 pt-2 md:pt-4">
-              <Link href="/lien-he#bao-gia" className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-7 py-4 text-base font-bold text-white shadow-glow transition hover:bg-[#e66000] md:px-8 md:text-lg">
+              <Link href="/lien-he#bao-gia" className="inline-flex items-center gap-2 rounded-full bg-orange-700 px-7 py-4 text-base font-bold text-white shadow-glow transition hover:bg-orange-800 md:px-8 md:text-lg">
                 Nhận Báo Giá Ngay <ArrowRight aria-hidden="true" className="h-5 w-5" />
               </Link>
               <Link href="/bang-gia" className="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-7 py-4 text-base font-bold text-white backdrop-blur-sm transition hover:bg-white/20 md:px-8 md:text-lg">

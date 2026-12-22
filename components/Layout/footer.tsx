@@ -18,17 +18,17 @@ export default function Footer({ contact, branches, routes, policies }: Props) {
     {
       name: "Facebook",
       href: contact.facebook,
-      image: "https://upload.wikimedia.org/wikipedia/commons/0/05/Facebook_Logo_%282019%29.png",
+      image: "/images/facebook.webp",
     },
     {
       name: "Zalo",
       href: contact.zalo,
-      image: "https://upload.wikimedia.org/wikipedia/commons/9/91/Icon_of_Zalo.svg",
+      image: "/images/zalo.webp",
     },
     {
       name: "TikTok",
       href: contact.tiktok,
-      image: "https://upload.wikimedia.org/wikipedia/commons/a/a6/Tiktok_icon.svg",
+      image: "/images/tiktok.webp",
     },
   ].filter(({ href }) => Boolean(href));
 

@@ -1,3 +1,4 @@
+import "@/app/CKGlobal.css";
 import ContentToc, { buildContentToc } from "@/components/Layout/ContentToc";
 
 import {

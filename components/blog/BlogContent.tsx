@@ -1,3 +1,4 @@
+import "@/app/CKGlobal.css";
 import CmsImage from "@/components/ui/CmsImage";
 import ContentToc, { buildContentToc } from "@/components/Layout/ContentToc";
 import type { BlogPost } from "@/lib/content-types";

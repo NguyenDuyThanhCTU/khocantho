@@ -56,7 +56,7 @@ export default function FinalCTA() {
           >
             <Link
               href="/tra-cuu-gia"
-              className="w-full sm:w-auto group flex items-center justify-center gap-3 px-12 py-5 bg-white text-brand-orange rounded-full font-extrabold text-lg transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:shadow-orange-950/20 active:scale-95 active:shadow-lg"
+              className="w-full sm:w-auto group flex items-center justify-center gap-3 px-12 py-5 bg-white text-orange-700 rounded-full font-extrabold text-lg transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:shadow-orange-950/20 active:scale-95 active:shadow-lg"
             >
               <Calculator className="w-6 h-6 transform group-hover:rotate-12 transition-transform" />
               Tính cước ngay

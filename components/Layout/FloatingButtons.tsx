@@ -35,41 +35,41 @@ export default function FloatingButtons() {
       name: "Chat Zalo",
       href: contact.zalo,
       image:
-        "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Icon_of_Zalo.svg/120px-Icon_of_Zalo.svg.png",
+        "/images/zalo.webp",
     },
     {
       id: "facebook",
       name: "Facebook",
       href: contact.facebook,
       image:
-        "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Facebook_Logo_%282019%29.png/120px-Facebook_Logo_%282019%29.png",
+        "/images/facebook.webp",
     },
     {
       id: "whatsapp",
       name: "WhatsApp",
       href: contact.tiktok || "",
       image:
-        "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Tiktok_icon.svg/120px-Tiktok_icon.svg.png?_=20240827133148",
+        "/images/tiktok.webp",
     },
   ];
 
   return (
     <>
       <div className="fixed bottom-6 left-6 z-50 flex flex-col items-start gap-2">
-        <div className="bg-white text-slate-800 text-xs font-bold px-4 py-2 rounded-lg shadow-lg relative animate-bounce ml-2 border border-gray-100">
+        <div className="bg-white text-slate-800 text-xs font-bold px-4 py-2 rounded-lg shadow-lg relative motion-safe:animate-[bounce_1s_ease-in-out_2] ml-2 border border-gray-100">
           Bạn cần hỗ trợ?
           <div className="absolute -bottom-1 left-4 w-3 h-3 bg-white border-b border-r border-gray-100 transform rotate-45"></div>
         </div>
 
         <Link
           href={contact.tel}
-          className="bg-[#ff3300] hover:bg-[#e62e00] text-white flex items-center gap-3 px-5 py-3 rounded-full shadow-xl transition-all transform hover:scale-105 group"
+          className="bg-red-700 hover:bg-red-800 text-white flex items-center gap-3 px-5 py-3 rounded-full shadow-xl transition-all transform hover:scale-105 group"
         >
           <div className="relative">
             <Phone size={20} fill="currentColor" />
             <span className="absolute -top-1 -right-1 flex h-3 w-3">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500 border-2 border-[#ff3300]"></span>
+              <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500 border-2 border-red-700"></span>
             </span>
           </div>
           <span className="font-bold text-sm uppercase tracking-wide">
@@ -111,6 +111,10 @@ export default function FloatingButtons() {
 
         {/* Nút Scroll To Top (Chỉ hiện khi cuộn) */}
         <button
+          type="button"
+          aria-label="Về đầu trang"
+          aria-hidden={!showScroll}
+          tabIndex={showScroll ? 0 : -1}
           onClick={scrollToTop}
           className={`w-12 h-12 bg-slate-800 text-white rounded-full shadow-lg flex items-center justify-center hover:bg-primary transition-all duration-300 transform ${
             showScroll
@@ -119,7 +123,7 @@ export default function FloatingButtons() {
             // Khi ẩn thì thu gọn lại để social buttons không bị đẩy lên quá cao
           }`}
         >
-          <ArrowUp size={24} />
+          <ArrowUp aria-hidden="true" size={24} />
         </button>
       </div>
       <QuotePopup isOpen={isPopupOpen} onClose={() => setIsPopupOpen(false)} />

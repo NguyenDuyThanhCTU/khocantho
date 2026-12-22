@@ -84,175 +84,173 @@ export default function Navbar({ routes, categories, companyPages }: {
               {contact.logo ? <CmsImage className="h-auto w-40" alt={contact.name} src={contact.logo} width={160} height={48} priority /> : <span className="max-w-48 text-sm font-extrabold text-brand-blue">{contact.name}</span>}
             </Link>
 
-            {/* --- DESKTOP NAV (Giữ nguyên của bạn) --- */}
-            <nav className="hidden md:flex items-center gap-8">
-              {/* Dịch vụ - Mega Menu */}
-              <div
-                className="relative group h-20 flex items-center"
-                onMouseEnter={() => setActiveDropdown("services")}
-                onMouseLeave={() => setActiveDropdown(null)}
-              >
-                <button className="flex items-center gap-1 text-sm font-medium text-slate-700 hover:text-brand-orange transition-colors">
-                  Dịch vụ <ChevronDown className="w-4 h-4" />
-                </button>
+            <div className="flex items-center gap-2 md:gap-8">
+              {/* --- DESKTOP NAV (Giữ nguyên của bạn) --- */}
+              <nav className="hidden md:flex items-center gap-8">
+                {/* Dịch vụ - Mega Menu */}
+                <div
+                  className="relative group h-20 flex items-center"
+                  onMouseEnter={() => setActiveDropdown("services")}
+                  onMouseLeave={() => setActiveDropdown(null)}
+                >
+                  <button className="flex items-center gap-1 text-sm font-medium text-slate-700 hover:text-brand-orange transition-colors">
+                    Dịch vụ <ChevronDown className="w-4 h-4" />
+                  </button>
 
-                {activeDropdown === "services" && (
+                  {activeDropdown === "services" && (
+                    <div
+                      className="absolute top-full left-1/2 -translate-x-1/2 w-[600px] motion-safe:animate-[fade-in_200ms_ease-out] bg-white shadow-xl rounded-xl border border-slate-100 p-6 grid grid-cols-3 gap-6"
+                    >
+                      {categories.map(({ slug, name }) => (
+                        <div key={slug}>
+                          <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">
+                            <Link href={`/danh-muc/${encodeURIComponent(slug)}`} onClick={() => setActiveDropdown(null)} className="hover:text-brand-orange">{name}</Link>
+                          </h3>
+                          <ul className="space-y-2">
+                            {routes.filter((route) => route.categorySlug === slug).map((route) => (
+                              <li key={route.slug}>
+                                <Link href={`/dich-vu/${encodeURIComponent(route.slug)}`} onClick={() => setActiveDropdown(null)} className="text-sm font-medium text-slate-700 hover:text-brand-orange">{route.title}</Link>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                </div>
+
+                {companyPages.length > 0 ? (
                   <div
-                    className="absolute top-full left-1/2 -translate-x-1/2 w-[600px] motion-safe:animate-[fade-in_200ms_ease-out] bg-white shadow-xl rounded-xl border border-slate-100 p-6 grid grid-cols-3 gap-6"
+                    className="relative flex h-20 items-center"
+                    onPointerEnter={(event) => {
+                      if (event.pointerType === "mouse") setActiveDropdown("company");
+                    }}
+                    onPointerLeave={(event) => {
+                      if (event.pointerType === "mouse") {
+                        setActiveDropdown((current) => current === "company" ? null : current);
+                      }
+                    }}
+                    onBlur={(event) => {
+                      if (isCompanyOpen && !event.currentTarget.contains(event.relatedTarget)) setActiveDropdown(null);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Escape" && isCompanyOpen) {
+                        setActiveDropdown(null);
+                        event.currentTarget.querySelector("button")?.focus();
+                      }
+                    }}
                   >
-                    {categories.map(({ slug, name }) => (
-                      <div key={slug}>
-                        <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">
-                          <Link href={`/danh-muc/${encodeURIComponent(slug)}`} onClick={() => setActiveDropdown(null)} className="hover:text-brand-orange">{name}</Link>
-                        </h3>
-                        <ul className="space-y-2">
-                          {routes.filter((route) => route.categorySlug === slug).map((route) => (
-                            <li key={route.slug}>
-                              <Link href={`/dich-vu/${encodeURIComponent(route.slug)}`} onClick={() => setActiveDropdown(null)} className="text-sm font-medium text-slate-700 hover:text-brand-orange">{route.title}</Link>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
+                    <button
+                      type="button"
+                      aria-expanded={isCompanyOpen}
+                      aria-controls="company-menu-desktop"
+                      onClick={() => setActiveDropdown(isCompanyOpen ? null : "company")}
+                      className="flex items-center gap-1 whitespace-nowrap text-sm font-medium text-slate-700 transition-colors hover:text-brand-orange"
+                    >
+                      Giới thiệu
+                      <ChevronDown aria-hidden="true" className={cn("h-4 w-4 transition-transform", isCompanyOpen && "rotate-180")} />
+                    </button>
+                    <ul
+                      id="company-menu-desktop"
+                      hidden={!isCompanyOpen}
+                      className="absolute top-full left-0 max-h-[calc(100dvh-5rem)] w-64 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl"
+                    >
+                      <CompanyPageLinks
+                        pages={companyPages}
+                        onSelect={() => setActiveDropdown(null)}
+                        className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-orange"
+                      />
+                    </ul>
                   </div>
+                ) : (
+                  <Link href="/#ve-chung-toi" className="whitespace-nowrap text-sm font-medium text-slate-700 transition-colors hover:text-brand-orange">
+                    Giới thiệu
+                  </Link>
                 )}
+                <Link
+                  href="/bang-gia"
+                  className="text-sm font-medium text-slate-700 hover:text-brand-orange transition-colors"
+                >
+                  Bảng giá
+                </Link>
+                <Link
+                  href="/tra-cuu-gia"
+                  className="text-sm font-medium text-slate-700 hover:text-brand-orange transition-colors"
+                >
+                  Tra cứu giá trực tuyến
+                </Link>
 
-              </div>
-
-              {companyPages.length > 0 ? (
                 <div
                   className="relative flex h-20 items-center"
                   onPointerEnter={(event) => {
-                    if (event.pointerType === "mouse") setActiveDropdown("company");
+                    if (event.pointerType === "mouse") setActiveDropdown("news");
                   }}
                   onPointerLeave={(event) => {
                     if (event.pointerType === "mouse") {
-                      setActiveDropdown((current) => current === "company" ? null : current);
+                      setActiveDropdown((current) => current === "news" ? null : current);
                     }
                   }}
                   onBlur={(event) => {
-                    if (isCompanyOpen && !event.currentTarget.contains(event.relatedTarget)) setActiveDropdown(null);
+                    if (isNewsOpen && !event.currentTarget.contains(event.relatedTarget)) setActiveDropdown(null);
                   }}
                   onKeyDown={(event) => {
-                    if (event.key === "Escape" && isCompanyOpen) {
+                    if (event.key === "Escape" && isNewsOpen) {
                       setActiveDropdown(null);
                       event.currentTarget.querySelector("button")?.focus();
                     }
                   }}
                 >
+                  <Link href="/chuyen-muc" onClick={() => setActiveDropdown(null)} className="whitespace-nowrap text-sm font-medium text-slate-700 transition-colors hover:text-brand-orange">
+                    Tin tức
+                  </Link>
                   <button
                     type="button"
-                    aria-expanded={isCompanyOpen}
-                    aria-controls="company-menu-desktop"
-                    onClick={() => setActiveDropdown(isCompanyOpen ? null : "company")}
-                    className="flex items-center gap-1 whitespace-nowrap text-sm font-medium text-slate-700 transition-colors hover:text-brand-orange"
+                    aria-label="Chuyên mục Tin tức"
+                    aria-expanded={isNewsOpen}
+                    aria-controls="news-menu-desktop"
+                    onClick={() => setActiveDropdown(isNewsOpen ? null : "news")}
+                    className="grid h-9 w-7 place-items-center rounded-md text-slate-700 hover:bg-slate-100 hover:text-brand-orange"
                   >
-                    Giới thiệu
-                    <ChevronDown aria-hidden="true" className={cn("h-4 w-4 transition-transform", isCompanyOpen && "rotate-180")} />
+                    <ChevronDown aria-hidden="true" className={cn("h-4 w-4 transition-transform", isNewsOpen && "rotate-180")} />
                   </button>
                   <ul
-                    id="company-menu-desktop"
-                    hidden={!isCompanyOpen}
-                    className="absolute top-full left-0 max-h-[calc(100dvh-5rem)] w-64 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl"
+                    id="news-menu-desktop"
+                    hidden={!isNewsOpen}
+                    className="absolute right-0 top-full w-56 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl"
                   >
-                    <CompanyPageLinks
-                      pages={companyPages}
+                    <NewsCategoryLinks
                       onSelect={() => setActiveDropdown(null)}
                       className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-orange"
                     />
                   </ul>
                 </div>
-              ) : (
-                <Link href="/#ve-chung-toi" className="whitespace-nowrap text-sm font-medium text-slate-700 transition-colors hover:text-brand-orange">
-                  Giới thiệu
+                <Link
+                  href="/lien-he"
+                  className="text-sm font-medium text-slate-700 hover:text-brand-orange transition-colors"
+                >
+                  Liên hệ
                 </Link>
-              )}
-              <Link
-                href="/bang-gia"
-                className="text-sm font-medium text-slate-700 hover:text-brand-orange transition-colors"
-              >
-                Bảng giá
-              </Link>
-              <Link
-                href="/tra-cuu-gia"
-                className="text-sm font-medium text-slate-700 hover:text-brand-orange transition-colors"
-              >
-                Tra cứu giá trực tuyến
-              </Link>
+              </nav>
 
-              <div
-                className="relative flex h-20 items-center"
-                onPointerEnter={(event) => {
-                  if (event.pointerType === "mouse") setActiveDropdown("news");
-                }}
-                onPointerLeave={(event) => {
-                  if (event.pointerType === "mouse") {
-                    setActiveDropdown((current) => current === "news" ? null : current);
-                  }
-                }}
-                onBlur={(event) => {
-                  if (isNewsOpen && !event.currentTarget.contains(event.relatedTarget)) setActiveDropdown(null);
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape" && isNewsOpen) {
-                    setActiveDropdown(null);
-                    event.currentTarget.querySelector("button")?.focus();
-                  }
-                }}
-              >
-                <Link href="/chuyen-muc" onClick={() => setActiveDropdown(null)} className="whitespace-nowrap text-sm font-medium text-slate-700 transition-colors hover:text-brand-orange">
-                  Tin tức
-                </Link>
+              <GoogleTranslate />
+
+              {/* Mobile Toggle Button */}
+              <div className="md:hidden">
                 <button
+                  className=" p-2 text-slate-700 relative z-50 hover:text-brand-orange transition-colors"
                   type="button"
-                  aria-label="Chuyên mục Tin tức"
-                  aria-expanded={isNewsOpen}
-                  aria-controls="news-menu-desktop"
-                  onClick={() => setActiveDropdown(isNewsOpen ? null : "news")}
-                  className="grid h-9 w-7 place-items-center rounded-md text-slate-700 hover:bg-slate-100 hover:text-brand-orange"
+                  aria-label={isOpen ? "Đóng menu" : "Mở menu"}
+                  aria-expanded={isOpen}
+                  onClick={() => setIsOpen(!isOpen)}
                 >
-                  <ChevronDown aria-hidden="true" className={cn("h-4 w-4 transition-transform", isNewsOpen && "rotate-180")} />
+                  {isOpen ? (
+                    <X className="w-6 h-6" />
+                  ) : (
+                    <Menu className="w-6 h-6" />
+                  )}
                 </button>
-                <ul
-                  id="news-menu-desktop"
-                  hidden={!isNewsOpen}
-                  className="absolute right-0 top-full w-56 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl"
-                >
-                  <NewsCategoryLinks
-                    onSelect={() => setActiveDropdown(null)}
-                    className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-orange"
-                  />
-                </ul>
               </div>
-              <Link
-                href="/lien-he"
-                className="text-sm font-medium text-slate-700 hover:text-brand-orange transition-colors"
-              >
-                Liên hệ
-              </Link>
-              <div className="">
-                <GoogleTranslate />
-              </div>
-            </nav>
-
-            {/* Mobile Toggle Button */}
-            <div className="md:hidden flex gap-2">
-              <div className="">
-                <GoogleTranslate />
-              </div>
-              <button
-                className=" p-2 text-slate-700 relative z-50 hover:text-brand-orange transition-colors"
-                type="button"
-                aria-label={isOpen ? "Đóng menu" : "Mở menu"}
-                aria-expanded={isOpen}
-                onClick={() => setIsOpen(!isOpen)}
-              >
-                {isOpen ? (
-                  <X className="w-6 h-6" />
-                ) : (
-                  <Menu className="w-6 h-6" />
-                )}
-              </button>
             </div>
           </div>
         </div>

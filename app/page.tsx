@@ -67,8 +67,9 @@ export default async function Home() {
               <div className="relative mx-auto aspect-[4/3] w-full max-w-lg overflow-hidden rounded-2xl">
                 <CmsImage
                   src={seo.defaultShareImage}
+                  quality={65}
                   fill
-                  sizes="(min-width: 1280px) 512px, (min-width: 1024px) 42vw, (min-width: 640px) 512px, 100vw"
+                  sizes="(min-width: 1280px) 512px, (min-width: 1024px) 42vw, (min-width: 640px) 512px, calc(100vw - 40px)"
                   className="object-contain"
                 />
               </div>

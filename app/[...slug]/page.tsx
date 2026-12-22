@@ -1,3 +1,4 @@
+import "@/app/CKGlobal.css";
 import type { Metadata } from "next";
 import { missingPageMetadata, pageMetadata, pageSummary } from "@/lib/page-metadata";
 import { notFound, permanentRedirect } from "next/navigation";

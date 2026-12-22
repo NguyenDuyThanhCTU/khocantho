@@ -17,15 +17,16 @@ export default function GallerySection({ gallery, preview = false }: { gallery: 
     ? gallery.images
     : gallery.images.filter((image) => image.category === activeTab);
   const images = preview ? filteredImages.slice(0, 16) : filteredImages;
+  const Heading = preview ? "h2" : "h1";
 
   return (
     <section id="gallery" className="bg-slate-50 py-24" aria-labelledby="gallery-title">
       <div className="container mx-auto px-4 md:px-6">
         <div className="mx-auto mb-12 max-w-3xl text-center">
-          <p className="mb-3 text-sm font-bold uppercase tracking-wider text-brand-orange">Thư viện hình ảnh</p>
-          <h2 id="gallery-title" className="text-3xl font-bold text-slate-900 md:text-5xl">
-            Người thật - <span className="text-blue-600">Việc thật</span>
-          </h2>
+          {preview && <p className="mb-3 text-sm font-bold uppercase tracking-wider text-orange-700">Thư viện hình ảnh</p>}
+          <Heading id="gallery-title" className="text-3xl font-bold text-slate-900 md:text-5xl">
+            {preview ? <>Người thật - <span className="text-blue-600">Việc thật</span></> : "Hình ảnh đóng gói và gửi hàng quốc tế"}
+          </Heading>
         </div>
 
         {gallery.images.length > 0 ? (

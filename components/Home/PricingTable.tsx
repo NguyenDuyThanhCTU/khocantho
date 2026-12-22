@@ -237,15 +237,13 @@ export default function PricingTable({ routes, categories }: { routes: RoutePric
           <p className="text-brand-600 text-white font-black uppercase tracking-widest text-sm mb-4">
             Tra cứu giá Online ngay
           </p>
-          <m.a
+          <a
             href="/tra-cuu-gia"
             aria-label="Tra cứu giá trực tuyến"
-            animate={{ y: [0, 10, 0] }}
-            transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
-            className="w-14 h-14 rounded-full bg-white shadow-lg border border-brand-100 text-brand-600 flex items-center justify-center hover:bg-brand-50 transition-colors"
+            className="w-14 h-14 rounded-full bg-white shadow-lg border border-brand-100 text-brand-700 flex items-center justify-center hover:bg-brand-50 transition-colors motion-safe:animate-[pricing-bounce_1.5s_ease-in-out_infinite]"
           >
             <ChevronDown className="w-8 h-8" />
-          </m.a>
+          </a>
         </div>
       </section>
       <QuotePopup isOpen={isPopupOpen} onClose={() => setIsPopupOpen(false)} />

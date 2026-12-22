@@ -7,10 +7,14 @@ export default function BlogListingPage({
   title,
   description,
   posts,
+  postsHeading,
+  categoryNavigation,
 }: {
   title: ReactNode;
   description?: string;
   posts: BlogPost[];
+  postsHeading?: string;
+  categoryNavigation?: ReactNode;
 }) {
   const sortedPosts = [...posts].sort((first, second) =>
     Date.parse(second.createdAt) - Date.parse(first.createdAt) || first.slug.localeCompare(second.slug),
@@ -44,8 +48,14 @@ export default function BlogListingPage({
         </div>
       </section>
 
+      {categoryNavigation}
       {/* --- DANH SÁCH BÀI VIẾT (CONTAINER) --- */}
-      <section className="pt-6 sm:pt-8" aria-label="Danh sách bài viết">
+      <section className="pt-6 sm:pt-8" aria-label={postsHeading ? undefined : "Danh sách bài viết"} aria-labelledby={postsHeading ? "blog-posts-heading" : undefined}>
+        {postsHeading && (
+          <h2 id="blog-posts-heading" className="mx-auto mb-4 max-w-7xl px-4 text-2xl font-extrabold text-brand-blue sm:px-6 lg:px-8">
+            {postsHeading}
+          </h2>
+        )}
         <BlogListContainer initialPosts={sortedPosts} />
       </section>
     </div>

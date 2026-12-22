@@ -100,7 +100,7 @@ export default function WhyChooseUs() {
           {/* Header & Stats Bar */}
           <div className="flex flex-col lg:flex-row gap-12 justify-between items-start mb-16">
             <div className="max-w-2xl">
-              <h2 className="text-sm font-bold tracking-wider text-brand-orange uppercase mb-3">
+              <h2 className="text-sm font-bold tracking-wider text-orange-700 uppercase mb-3">
                 Lợi thế cạnh tranh
               </h2>
               <h3 className="text-4xl font-extrabold text-brand-blue leading-tight mb-4">
@@ -226,9 +226,9 @@ export default function WhyChooseUs() {
               <AnimatePresence mode="wait">
                 <m.div
                   key={activeReason.id}
-                  initial={{ opacity: 0, y: 40, filter: "blur(8px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, y: -40, filter: "blur(8px)" }}
+                  initial={{ opacity: 0, y: 40 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -40 }}
                   transition={{ duration: 0.5, ease: "easeOut" }}
                   className={cn(
                     "absolute inset-0 rounded-[2.5rem] overflow-hidden shadow-2xl shadow-slate-300/50 flex flex-col justify-end p-8 md:p-12",

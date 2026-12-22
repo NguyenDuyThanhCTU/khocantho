@@ -12,7 +12,7 @@ export default function NewsInsights({ posts }: { posts: BlogPost[] }) {
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
           <div className="max-w-2xl">
-            <h2 className="text-sm font-bold tracking-wider text-brand-orange uppercase mb-3 flex items-center gap-2">
+            <h2 className="text-sm font-bold tracking-wider text-orange-700 uppercase mb-3 flex items-center gap-2">
               <BookOpen className="w-5 h-5" /> Góc chia sẻ
             </h2>
             <h3 className="text-4xl font-extrabold text-brand-blue leading-tight mb-4">

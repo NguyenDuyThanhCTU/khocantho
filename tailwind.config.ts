@@ -60,7 +60,7 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ["var(--font-inter)"], // Chuẩn bị tích hợp Next/Font
+        sans: ["var(--font-inter-vietnamese)", "var(--font-inter)", "sans-serif"],
       },
       boxShadow: {
         glow: "0 4px 14px 0 rgba(255, 107, 0, 0.39)", // Shadow đặc biệt cho nút CTA

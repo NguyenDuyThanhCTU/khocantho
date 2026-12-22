@@ -11,8 +11,8 @@ export const metadata = pageMetadata({
 export default async function GalleryPage() {
   const gallery = await getGallery();
   return (
-    <main className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-50">
       <GallerySection gallery={gallery} />
-    </main>
+    </div>
   );
 }

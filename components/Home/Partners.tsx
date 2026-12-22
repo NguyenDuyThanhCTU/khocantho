@@ -6,7 +6,7 @@ export default function Partners({ partners }: { partners: StorePartner[] }) {
 
   return (
     <section className="mb-20" aria-labelledby="partners-heading">
-      <h2 id="partners-heading" className="mb-10 text-center text-sm font-bold uppercase tracking-widest text-slate-500">
+      <h2 id="partners-heading" className="mb-10 text-center text-sm font-bold uppercase tracking-widest text-slate-600">
         Đối tác vận chuyển chiến lược toàn cầu
       </h2>
       <div className="marquee relative overflow-hidden">

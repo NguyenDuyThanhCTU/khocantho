@@ -73,7 +73,7 @@ export default function LegacyReviews() {
       {/* --- PHẦN 2: HEADER ĐÁNH GIÁ --- */}
       <div className="text-center max-w-3xl mx-auto mb-16 px-4">
         <div
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-white text-brand-orange font-bold text-sm uppercase tracking-wider mb-6 border border-slate-200 shadow-sm"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-white text-orange-700 font-bold text-sm uppercase tracking-wider mb-6 border border-slate-200 shadow-sm"
         >
           <HeartHandshake className="w-4 h-4" /> Niềm tin từ khách hàng
         </div>

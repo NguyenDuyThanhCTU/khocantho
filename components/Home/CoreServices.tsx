@@ -87,7 +87,7 @@ export default function CoreServices({ categories }: { categories: Category[] })
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Header Section */}
         <div className="text-center max-w-3xl mx-auto mb-20">
-          <h2 className="text-sm font-bold tracking-wider text-brand-orange uppercase mb-3">
+          <h2 className="text-sm font-bold tracking-wider text-orange-700 uppercase mb-3">
             Giá trị cốt lõi
           </h2>
           <h3 className="text-4xl font-extrabold text-brand-blue leading-tight mb-4">

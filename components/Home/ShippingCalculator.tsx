@@ -145,7 +145,7 @@ export default function ShippingCalculator() {
                 <div className="flex flex-col md:flex-row gap-6 justify-between items-start md:items-center mb-10 pb-8 border-b border-slate-200">
                   {/* Khu vực Chọn Quốc gia */}
                   <div className="w-full md:w-auto relative group">
-                    <label className="text-xs font-black text-brand-600 uppercase tracking-widest flex items-center gap-2 mb-3">
+                    <label htmlFor="home-shipping-country" className="text-xs font-black text-brand-700 uppercase tracking-widest flex items-center gap-2 mb-3">
                       <span className="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span>
                       Bước 1: Chọn quốc gia đến
                     </label>
@@ -156,6 +156,7 @@ export default function ShippingCalculator() {
                       </div>
 
                       <select
+                        id="home-shipping-country"
                         value={selectedCountry}
                         onChange={handleCountryChange}
                         className="w-full min-w-[200px] bg-transparent font-black text-xl md:text-2xl text-slate-900 outline-none cursor-pointer appearance-none"
@@ -175,7 +176,7 @@ export default function ShippingCalculator() {
 
                   {/* Huy hiệu Đơn vị Tiền tệ */}
                   <div className="hidden md:flex flex-col items-end">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">
+                    <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-2">
                       Đơn vị tiền tệ
                     </span>
                     <div className="px-5 py-2.5 rounded-xl bg-slate-50 border border-slate-100 font-black text-slate-600 text-sm shadow-sm flex items-center gap-2">
@@ -188,11 +189,12 @@ export default function ShippingCalculator() {
                   {/* Input Column */}
                   <div className="space-y-6">
                     <div>
-                      <label className="block text-sm font-bold text-slate-700 mb-2">
+                      <label htmlFor="home-shipping-weight" className="block text-sm font-bold text-slate-700 mb-2">
                         Trọng lượng (kg)
                       </label>
                       <div className="relative group">
                         <input
+                          id="home-shipping-weight"
                           type="number"
                           min="0"
                           step="0.1"
@@ -201,7 +203,7 @@ export default function ShippingCalculator() {
                           placeholder="Nhập số kg..."
                           className="w-full h-14 pl-4 pr-12 rounded-xl border-2 border-slate-200 focus:border-brand-500 outline-none text-xl font-bold transition-all group-hover:border-slate-300"
                         />
-                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">
+                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-600 font-bold">
                           KG
                         </span>
                       </div>
@@ -209,10 +211,10 @@ export default function ShippingCalculator() {
 
                     <div>
                       <div className="flex justify-between items-end mb-2">
-                        <label className="block text-sm font-bold text-slate-700">
+                        <span className="block text-sm font-bold text-slate-700">
                           Kích thước (cm)
-                        </label>
-                        <span className="text-xs text-slate-400">
+                        </span>
+                        <span className="text-xs text-slate-600">
                           Không bắt buộc
                         </span>
                       </div>
@@ -222,6 +224,7 @@ export default function ShippingCalculator() {
                             key={label}
                             type="number"
                             min="0"
+                            aria-label={`${label} (cm)`}
                             placeholder={label}
                             value={
                               idx === 0 ? length : idx === 1 ? width : height
@@ -239,7 +242,7 @@ export default function ShippingCalculator() {
 
                     <button
                       onClick={calculate}
-                      className="w-full h-14 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl shadow-lg shadow-brand-500/30 transition-all flex items-center justify-center gap-2 text-lg active:scale-95"
+                      className="w-full h-14 bg-brand-700 hover:bg-brand-900 text-white font-bold rounded-xl shadow-lg shadow-brand-500/30 transition-all flex items-center justify-center gap-2 text-lg active:scale-95"
                     >
                       Tra cứu ngay <ArrowRight className="w-5 h-5" />
                     </button>
@@ -327,7 +330,7 @@ export default function ShippingCalculator() {
 
                           {/* Tổng tiền */}
                           <div className="text-center mb-6">
-                            <p className="text-sm text-brand-600 font-bold uppercase tracking-wider mb-1">
+                            <p className="text-sm text-brand-700 font-bold uppercase tracking-wider mb-1">
                               Tổng cước phí ước tính
                             </p>
                             <div className="text-4xl font-black text-slate-900">
@@ -346,7 +349,7 @@ export default function ShippingCalculator() {
                             {!result.price && (
                               <Link
                                 href="tel:0777697056"
-                                className="mt-4 w-full bg-brand-700 hover:bg-brand-800 text-white font-bold py-3 px-6 rounded-lg transition-all duration-300 flex items-center justify-center gap-2"
+                                className="mt-4 w-full bg-brand-700 hover:bg-brand-900 text-white font-bold py-3 px-6 rounded-lg transition-all duration-300 flex items-center justify-center gap-2"
                               >
                                 <Calculator className="w-5 h-5" />
                                 Nhận báo giá chính xác

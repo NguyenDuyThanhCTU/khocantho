@@ -49,6 +49,10 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
 
+## Deploy on LiteSpeed
+
+Merge the rules from [deploy/litespeed.htaccess](deploy/litespeed.htaccess) at the top of the domain’s active document-root .htaccess before application routing rules. These rules redirect HTTP and www requests to https://khocantho.klatexpress.com and remove X-Powered-By from public responses. The Next.js middleware applies the same canonical redirect when a request reaches the app. If LiteSpeed runs behind a reverse proxy, configure that proxy to forward the original request protocol.
+
 ## Deploy on Vercel
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.

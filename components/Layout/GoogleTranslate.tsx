@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import Script from "next/script";
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useRef } from "react";
 import { ChevronDown, Search } from "lucide-react";
 
 // Danh sách 100+ ngôn ngữ Google Translate hỗ trợ kèm mã cờ quốc gia (ISO 3166-1 alpha-2)
@@ -116,6 +116,10 @@ const GoogleTranslate = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [currentLang, setCurrentLang] = useState("vi");
   const [searchTerm, setSearchTerm] = useState("");
+  const [loadWidget, setLoadWidget] = useState(false);
+  const [pendingLanguage, setPendingLanguage] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const widget = useRef<HTMLDivElement>(null);
 
   // Lọc ngôn ngữ dựa trên từ khóa tìm kiếm
   const filteredLanguages = useMemo(() => {
@@ -140,28 +144,60 @@ const GoogleTranslate = () => {
     // Kiểm tra cookie để set lại ngôn ngữ hiện tại khi reload trang
     const cookies = document.cookie.split(";");
     const langCookie = cookies.find((c) => c.trim().startsWith("googtrans="));
-    if (langCookie) {
-      // Cookie format: googtrans=/vi/en
-      const langCode = langCookie.split("/")[2];
-      if (langCode) setCurrentLang(langCode);
+    const langCode = langCookie?.split("/")[2];
+    if (langCode && langCode !== "vi") {
+      setCurrentLang(langCode);
+      setLoadWidget(true);
     }
   }, []);
 
-  // Hàm đổi ngôn ngữ
+  useEffect(() => {
+    const container = widget.current;
+    if (!pendingLanguage || !container) return;
+
+    const applyLanguage = () => {
+      const select = container.querySelector<HTMLSelectElement>(".goog-te-combo");
+      if (!select?.options.length) return false;
+
+      const supported = Array.from(select.options).some(({ value }) => value === pendingLanguage);
+      if (supported) {
+        select.value = pendingLanguage;
+        select.dispatchEvent(new Event("change"));
+        setCurrentLang(pendingLanguage);
+      }
+      setLoadError(!supported);
+      setPendingLanguage(null);
+      return true;
+    };
+
+    if (applyLanguage()) return;
+    const observer = new MutationObserver(() => {
+      if (applyLanguage()) observer.disconnect();
+    });
+    observer.observe(container, { childList: true, subtree: true });
+    const timeout = window.setTimeout(() => {
+      observer.disconnect();
+      setLoadError(true);
+      setPendingLanguage(null);
+    }, 12000);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(timeout);
+    };
+  }, [pendingLanguage]);
+
   const handleChangeLanguage = (langCode: string) => {
-    setCurrentLang(langCode);
     setIsOpen(false);
-    setSearchTerm(""); // Reset thanh tìm kiếm
-
-    // Tìm thẻ select ẩn của Google và kích hoạt event change
-    const selectElement = document.querySelector(
-      ".goog-te-combo",
-    ) as HTMLSelectElement;
-
-    if (selectElement) {
-      selectElement.value = langCode;
-      selectElement.dispatchEvent(new Event("change"));
+    setSearchTerm("");
+    if (langCode === "vi" && currentLang !== "vi") {
+      document.cookie = "googtrans=; Max-Age=0; path=/";
+      document.cookie = "googtrans=; Max-Age=0; path=/; domain=" + window.location.hostname;
+      window.location.reload();
+      return;
     }
+    setLoadError(false);
+    setPendingLanguage(langCode === currentLang ? null : langCode);
+    if (langCode !== currentLang) setLoadWidget(true);
   };
 
   const selectedLang =
@@ -178,24 +214,36 @@ const GoogleTranslate = () => {
       )}
 
       {/* Widget Google ẩn */}
-      <div id="google_translate_element" className="hidden"></div>
+      <div ref={widget} id="google_translate_element" className="hidden" />
 
       {/* Script Google */}
-      <Script
-        src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
-        strategy="afterInteractive"
-      />
+      {loadWidget && (
+        <Script
+          src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
+          strategy="afterInteractive"
+          onError={() => {
+            setLoadError(true);
+            setPendingLanguage(null);
+          }}
+        />
+      )}
 
       {/* UI Custom Dropdown */}
       <div className="relative z-50">
         <button
-          onClick={() => setIsOpen(!isOpen)}
+          type="button"
+          aria-label={"Ngôn ngữ: " + selectedLang.label}
+          aria-expanded={isOpen}
+          onClick={() => {
+            if (!isOpen) setLoadWidget(true);
+            setIsOpen(!isOpen);
+          }}
           className="flex items-center gap-2 bg-white border border-gray-200 rounded-full px-3 py-1.5 shadow-sm hover:bg-gray-50 transition-all"
         >
           <div className="relative w-6 h-4 overflow-hidden rounded-sm border border-gray-100">
             <Image
-              src={`https://flagcdn.com/w40/${selectedLang.flag}.png`}
-              alt={selectedLang.label}
+              src={selectedLang.flag === "vn" ? "/images/flag-vn.png" : `https://flagcdn.com/w40/${selectedLang.flag}.png`}
+              alt=""
               fill sizes="24px" unoptimized className="object-cover"
             />
           </div>
@@ -205,6 +253,12 @@ const GoogleTranslate = () => {
           <ChevronDown size={14} className="text-gray-500" />
         </button>
 
+        {!isOpen && (pendingLanguage || loadError) && (
+          <p role="status" className="absolute right-0 mt-2 w-64 rounded-lg bg-white px-3 py-2 text-sm text-slate-700 shadow-lg">
+            {loadError ? "Chưa thể đổi ngôn ngữ. Vui lòng tải lại trang để thử lại." : "Đang đổi ngôn ngữ…"}
+          </p>
+        )}
+
         {isOpen && (
           <div className="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-2xl border border-gray-100 py-2 animate-in fade-in zoom-in duration-200">
             {/* Thanh tìm kiếm */}
@@ -213,6 +267,7 @@ const GoogleTranslate = () => {
                 <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
                   type="text"
+                  aria-label="Tìm ngôn ngữ"
                   placeholder="Tìm ngôn ngữ..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -237,7 +292,7 @@ const GoogleTranslate = () => {
                     <div className="relative w-6 h-4 overflow-hidden rounded-sm border border-gray-200 shadow-sm shrink-0">
                       <Image
                         src={`https://flagcdn.com/w40/${lang.flag}.png`}
-                        alt={lang.label}
+                        alt=""
                         fill sizes="24px" unoptimized className="object-cover"
                         loading="lazy"
                       />

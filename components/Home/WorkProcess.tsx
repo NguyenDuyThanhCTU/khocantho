@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { m, useScroll, useTransform } from "framer-motion";
+import { m, useScroll } from "framer-motion";
 import {
   PhoneCall,
   PackagePlus,
@@ -74,9 +74,6 @@ export default function WorkProcess() {
     offset: ["start center", "end center"], // Bắt đầu chạy hiệu ứng khi top của section tới giữa màn hình
   });
 
-  // Biến giá trị cuộn (0 -> 1) thành chiều cao của đường line (0% -> 100%)
-  const lineHeight = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
-
   return (
     <section className="py-24 bg-gradient-to-b from-white to-slate-50 relative overflow-hidden">
       {/* --- SHAPES CHÌM ẤN TƯỢNG (Background) --- */}
@@ -92,7 +89,7 @@ export default function WorkProcess() {
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-brand-orange/10 text-brand-orange font-bold text-sm uppercase tracking-wider mb-6"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-brand-orange/10 text-orange-800 font-bold text-sm uppercase tracking-wider mb-6"
           >
             <CheckCircle2 className="w-4 h-4" /> Đơn giản & Minh bạch
           </m.div>
@@ -124,10 +121,12 @@ export default function WorkProcess() {
           <div className="absolute left-8 md:left-1/2 top-0 bottom-0 w-1 bg-slate-200 -translate-x-1/2 rounded-full" />
 
           {/* Đường line động (Màu Cam, chạy trượt xuống theo độ cuộn chuột) */}
-          <m.div
-            style={{ height: lineHeight }}
-            className="absolute left-8 md:left-1/2 top-0 w-1 bg-gradient-to-b from-brand-orange via-orange-500 to-yellow-500 -translate-x-1/2 rounded-full shadow-[0_0_15px_rgba(249,115,22,0.5)] origin-top z-0"
-          />
+          <div aria-hidden="true" className="absolute left-8 md:left-1/2 inset-y-0 w-1 -translate-x-1/2">
+            <m.div
+              style={{ scaleY: scrollYProgress }}
+              className="h-full rounded-full bg-gradient-to-b from-brand-orange via-orange-500 to-yellow-500 shadow-[0_0_15px_rgba(249,115,22,0.5)] origin-top"
+            />
+          </div>
 
           {/* Render các bước (Steps) */}
           <div className="relative z-10 flex flex-col gap-12 md:gap-24">
@@ -199,14 +198,9 @@ export default function WorkProcess() {
                       </div>
 
                       {/* Vòng pulse nháy sáng viền ngoài (Hiệu ứng tỏa nhiệt/nhịp tim) */}
-                      <m.div
-                        className="absolute inset-[-8px] rounded-full border-2 border-brand-orange/30 z-[-1]"
-                        animate={{ scale: [1, 1.2, 1], opacity: [0.5, 0, 0.5] }}
-                        transition={{
-                          duration: 2,
-                          repeat: Infinity,
-                          ease: "easeInOut",
-                        }}
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-[-8px] rounded-full border-2 border-brand-orange/30 opacity-50 z-[-1] motion-safe:animate-[timeline-pulse_2s_ease-in-out_infinite]"
                       />
                     </m.div>
                   </div>

@@ -160,3 +160,16 @@ body > .skiptranslate {
 @keyframes cta-drift-reverse {
   50% { transform: translate(-40px, -50px); }
 }
+
+@keyframes timeline-pulse {
+  50% {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+
+@keyframes pricing-bounce {
+  50% {
+    transform: translateY(10px);
+  }
+}
